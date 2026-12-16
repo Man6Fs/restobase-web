@@ -76,7 +76,7 @@ function writeCartSnapshot(next: CartSnapshot): void {
       cachedRawStorage = serialized;
       window.localStorage.setItem(STORAGE_KEY, serialized);
     } catch {
-      // Si el navegador bloquea storage, mantiene el carrito en memoria.
+      // Mantiene el carrito en memoria si storage está restringido.
     }
   }
   emitCartChange();
@@ -130,7 +130,7 @@ export function calculateCartLineTotal(line: CartLineItem): number {
   return Math.round((line.unitPrice + modifiersSum) * line.quantity * 100) / 100;
 }
 
-interface AddToCartInput {
+export interface AddToCartInput {
   branch: CartBranchRef;
   currencySymbol: string;
   menuItemId: number;
@@ -143,13 +143,21 @@ interface AddToCartInput {
   replaceBranchIfDifferent?: boolean;
 }
 
+export interface AddToCartResult {
+  added: boolean;
+  replacedBranch: boolean;
+  requiresBranchConfirmation: boolean;
+  currentBranchName: string | null;
+}
+
 interface CartContextValue {
   cart: CartSnapshot;
   totalItems: number;
   totalAmount: number;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
-  addItem: (input: AddToCartInput) => { replacedBranch: boolean };
+  hasDifferentBranch: (branchId: number) => boolean;
+  addItem: (input: AddToCartInput) => AddToCartResult;
   updateQuantity: (lineKey: string, quantity: number) => void;
   removeItem: (lineKey: string) => void;
   clearCart: () => void;
@@ -165,12 +173,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const addItem = useCallback((input: AddToCartInput) => {
+  const hasDifferentBranch = useCallback((branchId: number): boolean => {
+    const current = readCartSnapshot();
+
+    return (
+      current.branch !== null &&
+      current.branch.id !== branchId &&
+      current.items.length > 0
+    );
+  }, []);
+
+  const addItem = useCallback((input: AddToCartInput): AddToCartResult => {
     const current = readCartSnapshot();
     const isDifferentBranch =
       current.branch !== null &&
       current.branch.id !== input.branch.id &&
       current.items.length > 0;
+
+    if (isDifferentBranch && input.replaceBranchIfDifferent === false) {
+      return {
+        added: false,
+        replacedBranch: false,
+        requiresBranchConfirmation: true,
+        currentBranchName: current.branch?.name ?? null,
+      };
+    }
 
     const baseItems = isDifferentBranch ? [] : current.items;
     const lineKey = buildCartLineKey(
@@ -206,7 +233,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items: nextItems,
     });
 
-    return { replacedBranch: isDifferentBranch };
+    return {
+      added: true,
+      replacedBranch: isDifferentBranch,
+      requiresBranchConfirmation: false,
+      currentBranchName: current.branch?.name ?? null,
+    };
   }, []);
 
   const updateQuantity = useCallback((lineKey: string, quantity: number) => {
@@ -265,6 +297,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       totalAmount,
       drawerOpen,
       setDrawerOpen,
+      hasDifferentBranch,
       addItem,
       updateQuantity,
       removeItem,
@@ -275,6 +308,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       totalItems,
       totalAmount,
       drawerOpen,
+      hasDifferentBranch,
       addItem,
       updateQuantity,
       removeItem,

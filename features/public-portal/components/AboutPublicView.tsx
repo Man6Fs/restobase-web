@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { usePublicSite } from "../context/PublicSiteProvider";
+import { FOCUS_RING_CLASS } from "../utils/formatters";
 
 interface MilestoneItem {
   year?: string;
@@ -20,8 +21,20 @@ export function AboutPublicView() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted-foreground">
-        Cargando nuestra historia...
+      <div
+        aria-busy="true"
+        className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6 lg:px-8"
+      >
+        <div className="space-y-3">
+          <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+          <div className="h-10 w-2/3 animate-pulse rounded-lg bg-muted" />
+          <div className="h-20 max-w-prose animate-pulse rounded-lg bg-muted" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+        </div>
       </div>
     );
   }
@@ -45,42 +58,42 @@ export function AboutPublicView() {
       {story && (
         <section className="space-y-6">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase text-primary">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               Historia
             </p>
             <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               {story.title}
             </h1>
             {story.subtitle && (
-              <p className="text-base text-muted-foreground">
+              <p className="max-w-prose text-base text-muted-foreground">
                 {story.subtitle}
               </p>
             )}
           </div>
 
           {story.body && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
               {story.body}
             </p>
           )}
 
           {milestones.length > 0 && (
-            <div className="grid gap-4 pt-2 sm:grid-cols-3">
+            <ol className="grid gap-4 pt-2 sm:grid-cols-3">
               {milestones.map((item, idx) => (
-                <div
+                <li
                   key={idx}
-                  className="rounded-xl border border-border bg-card p-5"
+                  className="rounded-2xl border border-border bg-card p-5 shadow-2xs"
                 >
-                  <span className="font-mono text-lg font-bold text-primary">
+                  <span className="inline-block rounded-lg bg-primary/10 px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-primary">
                     {item.year}
                   </span>
-                  <h3 className="mt-1 font-semibold">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  <h2 className="mt-3 text-base font-bold">{item.title}</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     {item.detail}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           )}
         </section>
       )}
@@ -89,21 +102,21 @@ export function AboutPublicView() {
       {aboutUs && (
         <section className="space-y-6 border-t border-border pt-12">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase text-primary">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               Nosotros
             </p>
-            <h2 className="text-2xl font-bold tracking-tight">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {aboutUs.title}
             </h2>
             {aboutUs.subtitle && (
-              <p className="text-sm text-muted-foreground">
+              <p className="max-w-prose text-sm text-muted-foreground">
                 {aboutUs.subtitle}
               </p>
             )}
           </div>
 
           {aboutUs.body && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
               {aboutUs.body}
             </p>
           )}
@@ -113,9 +126,12 @@ export function AboutPublicView() {
               {pillars.map((pillar, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-border bg-muted/40 p-5"
+                  className="rounded-2xl border border-border bg-muted/40 p-5"
                 >
-                  <h3 className="font-semibold">{pillar.title}</h3>
+                  <span className="font-mono text-xs font-bold text-primary">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="mt-1.5 text-base font-bold">{pillar.title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     {pillar.detail}
                   </p>
@@ -129,35 +145,48 @@ export function AboutPublicView() {
       {/* Experiencia + Contacto */}
       <section className="grid gap-6 border-t border-border pt-12 md:grid-cols-2">
         {experience && (
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-xl font-bold">{experience.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {experience.body}
-            </p>
-            <Link
-              href="/carta"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-            >
-              <span>Descubrir nuestra carta</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-2xs">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                {experience.title}
+              </h2>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                {experience.body}
+              </p>
+            </div>
+            <div className="mt-6">
+              <Link
+                href="/carta"
+                className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
+              >
+                <span>Descubrir nuestra carta</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         )}
 
         {contact && (
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-xl font-bold">{contact.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{contact.body}</p>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs">
+            <h2 className="text-xl font-bold tracking-tight">
+              {contact.title}
+            </h2>
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+              {contact.body}
+            </p>
             {typeof contact.extra_data?.support_email === "string" && (
               <p className="mt-4 text-sm font-medium">
                 Correo de atención:{" "}
-                <span className="text-primary">
+                <a
+                  href={`mailto:${contact.extra_data.support_email}`}
+                  className={`font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
+                >
                   {contact.extra_data.support_email}
-                </span>
+                </a>
               </p>
             )}
             {typeof contact.extra_data?.claims_book_notice === "string" && (
-              <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+              <p className="mt-3 rounded-xl bg-muted/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
                 {contact.extra_data.claims_book_notice}
               </p>
             )}
