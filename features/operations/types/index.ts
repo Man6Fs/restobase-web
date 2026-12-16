@@ -117,6 +117,8 @@ export interface InternalOrderRecord {
   tax_rate: number;
   tax_amount: number;
   total: number;
+  paid_amount: number;
+  pending_balance: number;
   currency_code: string;
   elapsed_minutes: number;
   items: OrderItemLine[];
