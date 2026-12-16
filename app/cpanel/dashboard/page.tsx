@@ -1,5 +1,5 @@
-import { DashboardHomeView } from "@/features/security/components/DashboardHomeView";
+import { DashboardExecutiveView } from "@/features/reports/components/DashboardExecutiveView";
 
 export default function CpanelDashboardPage() {
-  return <DashboardHomeView />;
+  return <DashboardExecutiveView />;
 }
