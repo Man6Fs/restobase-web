@@ -157,7 +157,7 @@ export function CartDrawer() {
       labelledBy="cart-drawer-title"
       variant="drawer"
     >
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex items-center justify-between border-b border-border bg-muted/50 px-5 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />

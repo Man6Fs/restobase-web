@@ -78,17 +78,17 @@ function PublicShellInner({ children }: { children: ReactNode }) {
         Saltar al contenido principal
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className={`flex min-h-11 items-center gap-3 rounded-lg pr-2 ${FOCUS_RING_CLASS}`}
+            className={`flex min-h-11 items-center gap-3 rounded-xl pr-2 ${FOCUS_RING_CLASS}`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-base font-bold tracking-tight">
+              <p className="font-display truncate text-lg font-bold tracking-tight text-foreground">
                 {restaurantName}
               </p>
               <p className="hidden truncate text-xs text-muted-foreground sm:block">
@@ -112,10 +112,10 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${FOCUS_RING_CLASS} ${
+                  className={`relative rounded-lg px-3.5 py-2 text-sm transition-colors ${FOCUS_RING_CLASS} ${
                     active
-                      ? "bg-accent text-foreground font-semibold"
-                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                      ? "bg-accent/80 font-semibold text-foreground"
+                      : "font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -139,9 +139,16 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   ? `Abrir carrito con ${totalItems} producto(s), total ${formatCurrency(totalAmount, currencySymbol)}`
                   : "Abrir carrito de pedido"
               }
-              className={`relative inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent ${FOCUS_RING_CLASS}`}
+              className={`relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-2xs transition-colors ${FOCUS_RING_CLASS} ${
+                totalItems > 0
+                  ? "border-primary/40 bg-card text-foreground hover:border-primary hover:bg-accent"
+                  : "border-border bg-card text-foreground hover:bg-accent"
+              }`}
             >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <ShoppingBag
+                className="h-4 w-4 text-primary"
+                aria-hidden="true"
+              />
               <span className="hidden sm:inline">Carrito</span>
               {totalItems > 0 && (
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-primary-foreground">
@@ -160,7 +167,7 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   ? "Cerrar menú de navegación"
                   : "Abrir menú de navegación"
               }
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-foreground hover:bg-accent md:hidden ${FOCUS_RING_CLASS}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-accent md:hidden ${FOCUS_RING_CLASS}`}
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -174,12 +181,9 @@ function PublicShellInner({ children }: { children: ReactNode }) {
         {mobileMenuOpen && (
           <div
             id="public-mobile-nav"
-            className="border-t border-border bg-card px-4 py-3 md:hidden"
+            className="border-t border-border bg-card px-4 py-3 shadow-md md:hidden"
           >
-            <nav
-              aria-label="Navegación móvil"
-              className="flex flex-col gap-1"
-            >
+            <nav aria-label="Navegación móvil" className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
                 const active =
                   item.href === "/"
@@ -192,10 +196,10 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium ${FOCUS_RING_CLASS} ${
+                    className={`flex min-h-11 items-center rounded-lg px-3.5 text-sm ${FOCUS_RING_CLASS} ${
                       active
                         ? "bg-primary/10 font-semibold text-primary"
-                        : "text-foreground hover:bg-accent"
+                        : "font-medium text-foreground hover:bg-accent"
                     }`}
                   >
                     {item.label}
@@ -241,38 +245,44 @@ function PublicShellInner({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border bg-muted/40 pb-24 sm:pb-0">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
-          <div className="space-y-2.5">
-            <p className="text-base font-bold tracking-tight">
-              {restaurantName}
-            </p>
-            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+      {/* Footer oscuro espresso — principio de cierre de Gestalt */}
+      <footer className="border-t border-[#322822] bg-[#1C1714] pb-24 text-[#F5EFE6] sm:pb-0">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-12 lg:px-8">
+          <div className="space-y-3 md:col-span-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B03B20] text-white">
+                <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="font-display text-xl font-bold tracking-tight text-[#FAF7F2]">
+                {restaurantName}
+              </p>
+            </div>
+            <p className="max-w-xs text-sm leading-relaxed text-[#C9BEB2]">
               {tagline}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-[#C9BEB2]">
               Contacto:{" "}
               <a
                 href={`mailto:${supportEmail}`}
-                className={`underline-offset-4 hover:text-foreground hover:underline ${FOCUS_RING_CLASS}`}
+                className="font-medium text-[#FAF7F2] underline-offset-4 hover:text-[#F09A7E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
               >
                 {supportEmail}
               </a>
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="space-y-3 md:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#F09A7E]">
               Nuestras sedes
             </p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
+            <ul className="space-y-2.5 text-sm text-[#C9BEB2]">
               {(config?.branches ?? []).map((branch) => (
                 <li key={branch.id}>
                   <Link
                     href={`/carta?sede=${encodeURIComponent(branch.slug)}`}
-                    className={`rounded hover:text-foreground ${FOCUS_RING_CLASS}`}
+                    className="rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
                   >
-                    <span className="font-medium text-foreground">
+                    <span className="font-semibold text-[#FAF7F2]">
                       {branch.name}:
                     </span>{" "}
                     {branch.address}
@@ -282,37 +292,37 @@ function PublicShellInner({ children }: { children: ReactNode }) {
             </ul>
           </div>
 
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="space-y-3 md:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#F09A7E]">
               Navegación y Atención
             </p>
-            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+            <div className="flex flex-col gap-2 text-sm text-[#C9BEB2]">
               <Link
                 href="/carta"
-                className={`w-fit rounded hover:text-foreground ${FOCUS_RING_CLASS}`}
+                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
               >
                 Carta Digital por Sucursal
               </Link>
               <Link
                 href="/reservas"
-                className={`w-fit rounded hover:text-foreground ${FOCUS_RING_CLASS}`}
+                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
               >
                 Reservar una Mesa
               </Link>
               <Link
                 href="/nosotros"
-                className={`w-fit rounded hover:text-foreground ${FOCUS_RING_CLASS}`}
+                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
               >
                 Historia y Nosotros
               </Link>
               <Link
                 href="/seguimiento"
-                className={`w-fit rounded hover:text-foreground ${FOCUS_RING_CLASS}`}
+                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
               >
                 Seguimiento de Pedido
               </Link>
               {claimsBookEnabled && (
-                <p className="pt-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-2 rounded-xl border border-[#322822] bg-[#251E1A] p-3 text-xs leading-relaxed text-[#D8CEC2]">
                   {claimsNotice}
                 </p>
               )}
@@ -320,15 +330,15 @@ function PublicShellInner({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="border-t border-border">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
+        <div className="border-t border-[#2E251F]">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#C9BEB2] sm:px-6 lg:px-8">
             <p>
               © {currentYear ? `${currentYear} ` : ""}
               {restaurantName}. Todos los derechos reservados.
             </p>
             <Link
               href="/login"
-              className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground hover:text-foreground ${FOCUS_RING_CLASS}`}
+              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[#C9BEB2] hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Acceso para personal</span>
