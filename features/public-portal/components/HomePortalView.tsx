@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
+  CalendarClock,
   ChevronDown,
+  Clock,
   MapPin,
   Sparkles,
   Star,
   Store,
+  UtensilsCrossed,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BffError } from "@/lib/bff/client";
@@ -18,6 +21,7 @@ import {
   submitPublicReview,
 } from "../services/publicPortalService";
 import type { PublicReviewItem } from "../types";
+import { FOCUS_RING_CLASS } from "../utils/formatters";
 
 interface PromotionItem {
   badge?: string;
@@ -30,9 +34,12 @@ interface FaqItem {
   a?: string;
 }
 
+const MIN_REVIEW_CHARS = 10;
+
 export function HomePortalView() {
   const { config, loading } = usePublicSite();
   const [reviews, setReviews] = useState<PublicReviewItem[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
   const [averageRating, setAverageRating] = useState(0);
   const [reviewBranchFilter, setReviewBranchFilter] = useState<string>("");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -60,7 +67,11 @@ export function HomePortalView() {
         setReviews(response.data);
         setAverageRating(response.meta.average_rating);
       } catch {
-        // Mantiene estado vacío en caso de fallo transitorio.
+        // Mantiene estado actual en caso de fallo transitorio.
+      } finally {
+        if (!cancelled) {
+          setReviewsLoading(false);
+        }
       }
     }
 
@@ -93,11 +104,23 @@ export function HomePortalView() {
     ? (faq.extra_data.questions as FaqItem[])
     : [];
 
+  const trimmedCommentLength = comment.trim().length;
+  const commentNeedsMore =
+    trimmedCommentLength > 0 && trimmedCommentLength < MIN_REVIEW_CHARS;
+
   async function handleReviewSubmit(
     event: FormEvent<HTMLFormElement>,
   ): Promise<void> {
     event.preventDefault();
     if (!effectiveReviewBranchId) {
+      return;
+    }
+
+    if (trimmedCommentLength < MIN_REVIEW_CHARS) {
+      setReviewError(
+        `Tu comentario debe tener al menos ${MIN_REVIEW_CHARS} caracteres.`,
+      );
+
       return;
     }
 
@@ -131,93 +154,201 @@ export function HomePortalView() {
   }
 
   return (
-    <div className="space-y-16 pb-16">
-      {/* Hero */}
-      <section className="border-b border-border bg-gradient-to-b from-muted/60 to-background">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
+    <div className="pb-16">
+      {/* Hero editorial 2 columnas */}
+      <section className="border-b border-border bg-gradient-to-b from-muted/70 via-muted/30 to-background">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="space-y-6 lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>
-                {String(
-                  config?.settings.restaurant_name ?? "RestoBase",
-                )}{" "}
-                · Experiencia gastronómica
+                {String(config?.settings.restaurant_name ?? "RestoBase")} ·
+                Experiencia gastronómica
               </span>
             </span>
 
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
               {hero?.title ?? "Cocina honesta, fuego vivo y sabor de origen"}
             </h1>
 
-            <p className="text-lg text-muted-foreground">
+            <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">
               {hero?.subtitle ??
-                "Descubre nuestra carta por sucursal y realiza tu pedido en minutos."}
+                "Descubre nuestra carta por sucursal, reserva tu mesa en línea o pide para recojo y delivery en minutos."}
             </p>
 
             {hero?.body && (
-              <p className="text-sm text-muted-foreground">{hero.body}</p>
+              <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+                {hero.body}
+              </p>
             )}
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/carta"
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className={`inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 ${FOCUS_RING_CLASS}`}
               >
+                <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                 <span>Explorar la Carta</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/reservas"
+                className={`inline-flex min-h-12 items-center gap-2 rounded-xl border border-primary/40 bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-2xs transition-colors hover:bg-accent ${FOCUS_RING_CLASS}`}
+              >
+                <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Reservar mesa</span>
               </Link>
               <Link
                 href="/sedes"
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-5 py-2.5 text-sm font-semibold hover:bg-accent"
+                className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
               >
-                <span>Ver Sedes y Horarios</span>
+                <span>Ver sedes</span>
               </Link>
             </div>
           </div>
+
+          {/* Tarjeta lateral de síntesis y acceso rápido */}
+          <aside className="lg:col-span-5">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-md">
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    Atención en vivo
+                  </p>
+                  <p className="mt-0.5 text-lg font-bold">
+                    Salón, Recojo y Delivery
+                  </p>
+                </div>
+                <div className="rounded-xl bg-amber-500/10 px-3 py-2 text-right">
+                  <p className="flex items-center justify-end gap-1 text-sm font-bold tabular-nums text-foreground">
+                    <Star
+                      className="h-4 w-4 fill-amber-400 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {averageRating > 0 ? averageRating.toFixed(1) : "5.0"}
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {reviews.length > 0
+                      ? `${reviews.length} reseñas`
+                      : "Calidad verificada"}
+                  </p>
+                </div>
+              </div>
+
+              {loading ? (
+                <div aria-busy="true" className="mt-4 space-y-3">
+                  <div className="h-16 animate-pulse rounded-xl bg-muted" />
+                  <div className="h-16 animate-pulse rounded-xl bg-muted" />
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2.5">
+                  {branches.slice(0, 3).map((branch) => {
+                    const firstSchedule = Object.entries(
+                      branch.opening_hours ?? {},
+                    )[0];
+
+                    return (
+                      <li key={branch.id}>
+                        <Link
+                          href={`/carta?sede=${encodeURIComponent(branch.slug)}`}
+                          className={`flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3.5 transition-colors hover:border-primary/40 hover:bg-accent/50 ${FOCUS_RING_CLASS}`}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {branch.name}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {branch.address}
+                            </p>
+                            {firstSchedule && (
+                              <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                                <Clock
+                                  className="h-3.5 w-3.5 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">
+                                  {firstSchedule[0]}: {firstSchedule[1]}
+                                </span>
+                              </p>
+                            )}
+                          </div>
+                          <ArrowRight
+                            className="h-4 w-4 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
+                <span>¿Ya hiciste un pedido?</span>
+                <Link
+                  href="/seguimiento"
+                  className={`font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
+                >
+                  Consultar estado →
+                </Link>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
       {/* Sedes y acceso rápido a cada carta */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Sucursales
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Elige tu sede más cercana
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Cada sucursal cuenta con su propia carta, disponibilidad y canales
-              de atención.
+            <p className="max-w-prose text-sm text-muted-foreground">
+              Cada sucursal cuenta con su propia carta, precios vigentes y
+              canales de atención.
             </p>
           </div>
           <Link
             href="/sedes"
-            className="text-sm font-medium text-primary hover:underline"
+            className={`inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
           >
-            Ver detalle de todas las sedes →
+            <span>Ver detalle de todas las sedes</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            Cargando sedes disponibles...
+          <div aria-busy="true" className="grid gap-5 md:grid-cols-2">
+            <div className="h-56 animate-pulse rounded-2xl bg-muted" />
+            <div className="h-56 animate-pulse rounded-2xl bg-muted" />
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2">
             {branches.map((branch) => (
-              <div
+              <article
                 key={branch.id}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-shadow hover:shadow-md"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Store className="h-5 w-5" />
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Store className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold">{branch.name}</h3>
-                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5" />
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-bold tracking-tight">
+                        {branch.name}
+                      </h3>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>
                           {branch.address}
                           {branch.city ? `, ${branch.city}` : ""}
@@ -226,40 +357,53 @@ export function HomePortalView() {
                     </div>
                   </div>
 
-                  <div className="space-y-1 text-xs text-muted-foreground">
+                  <dl className="space-y-1.5 rounded-xl bg-muted/50 p-3.5 text-xs">
                     {Object.entries(branch.opening_hours ?? {}).map(
                       ([dayLabel, hours]) => (
-                        <p key={dayLabel}>
-                          <span className="font-medium text-foreground">
-                            {dayLabel}:
-                          </span>{" "}
-                          {hours}
-                        </p>
+                        <div
+                          key={dayLabel}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <dt className="font-semibold text-foreground">
+                            {dayLabel}
+                          </dt>
+                          <dd className="tabular-nums text-muted-foreground">
+                            {hours}
+                          </dd>
+                        </div>
                       ),
                     )}
-                  </div>
+                  </dl>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
+                <div className="mt-5 flex flex-wrap gap-2.5 border-t border-border pt-4">
                   <Link
                     href={`/carta?sede=${encodeURIComponent(branch.slug)}`}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 ${FOCUS_RING_CLASS}`}
                   >
                     <span>Ver carta y pedir</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
+                  {branch.dine_in_enabled && (
+                    <Link
+                      href="/reservas"
+                      className={`inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-2 text-xs font-semibold hover:bg-accent ${FOCUS_RING_CLASS}`}
+                    >
+                      Reservar mesa
+                    </Link>
+                  )}
                   {branch.map_url && (
                     <a
                       href={branch.map_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center rounded-md border border-border px-3.5 py-2 text-xs font-medium hover:bg-accent"
+                      className={`inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
                     >
                       Cómo llegar
                     </a>
                   )}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
@@ -267,32 +411,35 @@ export function HomePortalView() {
 
       {/* Experiencia e Historia */}
       {(experience || story) && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-2">
+        <section className="border-y border-border bg-muted/30 py-16">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
             {experience && (
-              <div className="rounded-2xl border border-border bg-card p-8">
-                <p className="text-xs font-semibold uppercase text-primary">
+              <div className="rounded-2xl border border-border bg-card p-8 shadow-2xs">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                   La experiencia
                 </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight">
                   {experience.title}
                 </h2>
                 {experience.subtitle && (
-                  <p className="mt-2 text-sm font-medium text-muted-foreground">
+                  <p className="mt-2 max-w-prose text-sm font-medium text-muted-foreground">
                     {experience.subtitle}
                   </p>
                 )}
                 {experience.body && (
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">
                     {experience.body}
                   </p>
                 )}
                 {experienceHighlights.length > 0 && (
-                  <ul className="mt-5 space-y-2 text-sm">
+                  <ul className="mt-5 space-y-2.5 text-sm">
                     {experienceHighlights.map((highlight) => (
-                      <li key={highlight} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                        <span>{highlight}</span>
+                      <li key={highlight} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                        />
+                        <span className="max-w-prose">{highlight}</span>
                       </li>
                     ))}
                   </ul>
@@ -301,32 +448,32 @@ export function HomePortalView() {
             )}
 
             {story && (
-              <div className="flex flex-col justify-between rounded-2xl border border-border bg-muted/40 p-8">
+              <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-8 shadow-2xs">
                 <div>
-                  <p className="text-xs font-semibold uppercase text-primary">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                     Nuestra esencia
                   </p>
                   <h2 className="mt-2 text-2xl font-bold tracking-tight">
                     {story.title}
                   </h2>
                   {story.subtitle && (
-                    <p className="mt-2 text-sm font-medium text-muted-foreground">
+                    <p className="mt-2 max-w-prose text-sm font-medium text-muted-foreground">
                       {story.subtitle}
                     </p>
                   )}
                   {story.body && (
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">
                       {story.body}
                     </p>
                   )}
                 </div>
-                <div className="mt-6">
+                <div className="mt-6 border-t border-border pt-5">
                   <Link
                     href="/nosotros"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                    className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
                   >
-                    <span>Conoce nuestra historia completa y equipo</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <span>Conoce nuestra historia completa y pilares</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -337,33 +484,49 @@ export function HomePortalView() {
 
       {/* Promociones */}
       {promotions && promoItems.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mb-8 space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Especiales
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {promotions.title}
             </h2>
             {promotions.subtitle && (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="max-w-prose text-sm text-muted-foreground">
                 {promotions.subtitle}
               </p>
             )}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {promoItems.map((promo, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-border bg-card p-6"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-2xs"
               >
-                {promo.badge && (
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                    {promo.badge}
-                  </span>
-                )}
-                <h3 className="mt-3 text-lg font-semibold">{promo.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {promo.detail}
-                </p>
+                <div>
+                  {promo.badge && (
+                    <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                      {promo.badge}
+                    </span>
+                  )}
+                  <h3 className="mt-3 text-lg font-bold tracking-tight">
+                    {promo.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                    {promo.detail}
+                  </p>
+                </div>
+                <div className="mt-5">
+                  <Link
+                    href="/carta"
+                    className={`inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline ${FOCUS_RING_CLASS}`}
+                  >
+                    <span>Ver disponibilidad en carta</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
@@ -371,110 +534,154 @@ export function HomePortalView() {
       )}
 
       {/* Reseñas de clientes + Formulario con moderación */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12">
+      <section className="border-t border-border bg-muted/20 py-16">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-5 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Comunidad
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                   Opiniones de nuestros clientes
                 </h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  <span className="font-semibold text-foreground">
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Star
+                    className="h-4 w-4 fill-amber-400 text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <span className="font-bold tabular-nums text-foreground">
                     {averageRating.toFixed(1)}
                   </span>
                   <span>({reviews.length} comentarios verificados)</span>
                 </p>
               </div>
 
-              <select
-                value={reviewBranchFilter}
-                onChange={(event) => setReviewBranchFilter(event.target.value)}
-                className="rounded-md border border-input bg-background px-3 py-1.5 text-xs"
-              >
-                <option value="">Todas las sedes</option>
-                {branches.map((branch) => (
-                  <option key={branch.id} value={String(branch.id)}>
-                    {branch.name}
-                  </option>
-                ))}
-              </select>
+              <div className="space-y-1">
+                <label
+                  htmlFor="home-review-branch-filter"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
+                  Filtrar por sede
+                </label>
+                <select
+                  id="home-review-branch-filter"
+                  value={reviewBranchFilter}
+                  onChange={(event) => {
+                    setReviewsLoading(true);
+                    setReviewBranchFilter(event.target.value);
+                  }}
+                  className={`min-h-10 rounded-lg border border-input bg-background px-3 py-2 text-xs font-medium ${FOCUS_RING_CLASS}`}
+                >
+                  <option value="">Todas las sedes</option>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={String(branch.id)}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {reviews.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+            {reviewsLoading ? (
+              <div aria-busy="true" className="grid gap-4 sm:grid-cols-2">
+                <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+                <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+              </div>
+            ) : reviews.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
                 Aún no hay comentarios publicados para esta sede. ¡Sé el primero
-                en contar tu experiencia!
+                en contar tu experiencia usando el formulario!
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {reviews.map((review) => (
                   <article
                     key={review.id}
-                    className="rounded-xl border border-border bg-card p-5"
+                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-2xs"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold">
-                        {review.customer_name}
-                      </p>
-                      <div className="flex items-center gap-0.5 text-amber-400">
-                        {Array.from({ length: 5 }).map((_, idx) => (
-                          <Star
-                            key={idx}
-                            className={`h-3.5 w-3.5 ${
-                              idx < review.rating
-                                ? "fill-amber-400 text-amber-400"
-                                : "text-muted-foreground/30"
-                            }`}
-                          />
-                        ))}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-foreground">
+                          {review.customer_name}
+                        </p>
+                        <div
+                          aria-label={`Calificación: ${review.rating} de 5 estrellas`}
+                          className="flex items-center gap-0.5 text-amber-400"
+                        >
+                          {Array.from({ length: 5 }).map((_, idx) => (
+                            <Star
+                              key={idx}
+                              aria-hidden="true"
+                              className={`h-3.5 w-3.5 ${
+                                idx < review.rating
+                                  ? "fill-amber-400 text-amber-400"
+                                  : "text-muted-foreground/30"
+                              }`}
+                            />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    {review.branch_name && (
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {review.branch_name}
+                      {review.branch_name && (
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {review.branch_name}
+                        </p>
+                      )}
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        “{review.comment}”
                       </p>
-                    )}
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      “{review.comment}”
-                    </p>
+                    </div>
                   </article>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-5">
-            <h3 className="text-lg font-semibold">Comparte tu experiencia</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-xs lg:col-span-5">
+            <h3 className="text-lg font-bold tracking-tight">
+              Comparte tu experiencia
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Tu opinión nos ayuda a mejorar. Los comentarios pasan por una
               verificación rápida antes de publicarse.
             </p>
 
             {reviewFeedback && (
-              <div className="mt-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400">
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+              >
                 {reviewFeedback}
               </div>
             )}
 
             {reviewError && (
-              <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+              >
                 {reviewError}
               </div>
             )}
 
             <form
               onSubmit={(event) => void handleReviewSubmit(event)}
-              className="mt-4 space-y-3.5"
+              className="mt-4 space-y-4"
             >
               <div className="space-y-1">
-                <label className="text-xs font-medium">Sede visitada</label>
+                <label
+                  htmlFor="review-branch-select"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Sede visitada *
+                </label>
                 <select
+                  id="review-branch-select"
                   required
                   value={effectiveReviewBranchId}
                   onChange={(event) => setReviewBranchId(event.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                 >
                   {branches.map((branch) => (
                     <option key={branch.id} value={String(branch.id)}>
@@ -484,17 +691,27 @@ export function HomePortalView() {
                 </select>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium">Calificación</label>
-                <div className="flex gap-1">
+              <fieldset className="space-y-1">
+                <legend className="text-xs font-medium text-foreground">
+                  Calificación ({rating} de 5 estrellas)
+                </legend>
+                <div
+                  role="radiogroup"
+                  aria-label="Seleccionar calificación de 1 a 5 estrellas"
+                  className="flex gap-1"
+                >
                   {[1, 2, 3, 4, 5].map((value) => (
                     <button
                       key={value}
                       type="button"
+                      role="radio"
+                      aria-checked={rating === value}
+                      aria-label={`${value} ${value === 1 ? "estrella" : "estrellas"}`}
                       onClick={() => setRating(value)}
-                      className="rounded p-1 hover:bg-accent"
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-accent ${FOCUS_RING_CLASS}`}
                     >
                       <Star
+                        aria-hidden="true"
                         className={`h-5 w-5 ${
                           value <= rating
                             ? "fill-amber-400 text-amber-400"
@@ -504,39 +721,82 @@ export function HomePortalView() {
                     </button>
                   ))}
                 </div>
+              </fieldset>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="review-customer-name"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Tu nombre *
+                </label>
+                <input
+                  id="review-customer-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  autoComplete="name"
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  placeholder="Ej. Carlos Paredes"
+                  className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                />
               </div>
 
-              <input
-                type="text"
-                required
-                minLength={2}
-                value={customerName}
-                onChange={(event) => setCustomerName(event.target.value)}
-                placeholder="Tu nombre *"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
+              <div className="space-y-1">
+                <label
+                  htmlFor="review-customer-email"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Correo electrónico (opcional)
+                </label>
+                <input
+                  id="review-customer-email"
+                  type="email"
+                  autoComplete="email"
+                  value={customerEmail}
+                  onChange={(event) => setCustomerEmail(event.target.value)}
+                  placeholder="nombre@correo.com"
+                  className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                />
+              </div>
 
-              <input
-                type="email"
-                value={customerEmail}
-                onChange={(event) => setCustomerEmail(event.target.value)}
-                placeholder="Correo electrónico (opcional)"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-
-              <textarea
-                rows={3}
-                required
-                minLength={10}
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder="Cuéntanos qué plato probaste y cómo fue la atención *"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="review-comment"
+                    className="text-xs font-medium text-foreground"
+                  >
+                    Tu comentario *
+                  </label>
+                  <span
+                    id="review-comment-hint"
+                    className={`text-xs tabular-nums ${
+                      commentNeedsMore
+                        ? "font-medium text-destructive"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {trimmedCommentLength}/{MIN_REVIEW_CHARS} mín.
+                  </span>
+                </div>
+                <textarea
+                  id="review-comment"
+                  rows={3}
+                  required
+                  minLength={MIN_REVIEW_CHARS}
+                  aria-describedby="review-comment-hint"
+                  aria-invalid={commentNeedsMore}
+                  value={comment}
+                  onChange={(event) => setComment(event.target.value)}
+                  placeholder="Cuéntanos qué plato probaste y cómo fue la atención..."
+                  className={`w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                />
+              </div>
 
               <Button
                 type="submit"
-                className="w-full"
+                className="min-h-11 w-full font-semibold"
                 disabled={submittingReview || !effectiveReviewBranchId}
               >
                 {submittingReview ? "Enviando..." : "Enviar reseña"}
@@ -548,38 +808,50 @@ export function HomePortalView() {
 
       {/* Preguntas frecuentes */}
       {faq && faqItems.length > 0 && (
-        <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 text-center">
-            <h2 className="text-2xl font-bold tracking-tight">{faq.title}</h2>
+        <section className="mx-auto max-w-4xl px-4 pt-16 sm:px-6 lg:px-8">
+          <div className="mb-8 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Resolvemos tus dudas
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+              {faq.title}
+            </h2>
             {faq.subtitle && (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 {faq.subtitle}
               </p>
             )}
           </div>
 
-          <div className="divide-y divide-border rounded-2xl border border-border bg-card">
+          <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-2xs">
             {faqItems.map((entry, idx) => {
               const isOpen = openFaqIndex === idx;
+              const panelId = `home-faq-panel-${idx}`;
 
               return (
-                <div key={idx} className="p-5">
+                <div key={idx}>
                   <button
                     type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold"
+                    className={`flex min-h-14 w-full items-center justify-between gap-4 px-6 py-4 text-left text-sm font-semibold transition-colors hover:bg-muted/40 ${FOCUS_RING_CLASS}`}
                   >
                     <span>{entry.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 transition-transform ${
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                      {entry.a}
-                    </p>
+                    <div
+                      id={panelId}
+                      className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground"
+                    >
+                      <p className="max-w-prose">{entry.a}</p>
+                    </div>
                   )}
                 </div>
               );
