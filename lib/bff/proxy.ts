@@ -22,9 +22,10 @@ function buildForwardHeaders(
   request: NextRequest,
   token?: string,
   hasBody = false,
+  accept = "application/json",
 ): Headers {
   const headers = new Headers();
-  headers.set("Accept", "application/json");
+  headers.set("Accept", accept);
 
   if (hasBody) {
     headers.set("Content-Type", "application/json");
@@ -175,6 +176,91 @@ export async function authenticatedProxy(
   } catch {
     return NextResponse.json(
       { message: "No se pudo conectar con el servidor de la API." },
+      { status: 502 },
+    );
+  }
+}
+
+export async function authenticatedBinaryProxy(
+  request: NextRequest,
+  backendPath: string,
+): Promise<NextResponse> {
+  const search = request.nextUrl.search;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+
+  if (!token) {
+    return NextResponse.json(
+      { message: "Sesión no iniciada o expirada." },
+      { status: 401 },
+    );
+  }
+
+  const url = buildBackendUrl(backendPath, search);
+
+  try {
+    let activeToken = token;
+    let refreshedToken: string | null = null;
+
+    let backendResponse = await fetch(url, {
+      method: "GET",
+      headers: buildForwardHeaders(request, activeToken, false, "*/*"),
+      cache: "no-store",
+    });
+
+    if (backendResponse.status === 401) {
+      const nextToken = await tryRefreshAccessToken(request, activeToken);
+
+      if (nextToken) {
+        activeToken = nextToken;
+        refreshedToken = nextToken;
+
+        backendResponse = await fetch(url, {
+          method: "GET",
+          headers: buildForwardHeaders(request, activeToken, false, "*/*"),
+          cache: "no-store",
+        });
+      }
+    }
+
+    if (!backendResponse.ok) {
+      const errorData = await parseJsonSafely(backendResponse);
+      const errorResponse = NextResponse.json(errorData ?? {}, {
+        status: backendResponse.status,
+      });
+
+      if (backendResponse.status === 401) {
+        clearAccessTokenCookie(errorResponse);
+      }
+
+      return errorResponse;
+    }
+
+    const arrayBuffer = await backendResponse.arrayBuffer();
+    const responseHeaders = new Headers();
+    responseHeaders.set(
+      "Content-Type",
+      backendResponse.headers.get("content-type") ?? "application/octet-stream",
+    );
+    const disposition = backendResponse.headers.get("content-disposition");
+    if (disposition) {
+      responseHeaders.set("Content-Disposition", disposition);
+    }
+    responseHeaders.set("Cache-Control", "no-store");
+
+    const response = new NextResponse(arrayBuffer, {
+      status: 200,
+      headers: responseHeaders,
+    });
+
+    if (refreshedToken) {
+      setAccessTokenCookie(response, refreshedToken);
+    }
+
+    return response;
+  } catch {
+    return NextResponse.json(
+      { message: "No se pudo descargar el archivo desde el servidor." },
       { status: 502 },
     );
   }
