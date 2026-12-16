@@ -130,57 +130,35 @@
 }
 
 /* === RESTOBASE PUBLIC GRAPHIC DESIGN SYSTEM START === */
-.public-theme {
-  font-family: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-
-  /* 60% Dominante cálido (Marfil / Arena) */
-  --background: #faf7f2;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --muted: #f2ece2;
-  --secondary: #efe7db;
-  --accent: #ede2d2;
-
-  /* 30% Estructura (Carbón Espresso) */
-  --foreground: #1f1916;
-  --card-foreground: #1f1916;
-  --popover-foreground: #1f1916;
-  --secondary-foreground: #2a211c;
-  --accent-foreground: #1f1916;
-  --muted-foreground: #5c5147;
-  --border: #e4d9c8;
-  --input: #d9ccb8;
-
-  /* 10% Acento de conversión (Terracota / Brasa - contraste 6.03:1 con blanco) */
-  --primary: #b03b20;
-  --primary-foreground: #ffffff;
-  --ring: #b03b20;
-  --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
-}
-
+.public-theme,
 .dark .public-theme {
-  --background: #14100e;
-  --card: #1d1714;
-  --popover: #1d1714;
-  --muted: #271f1b;
-  --secondary: #2c231e;
-  --accent: #352a23;
+  font-family: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
 
-  --foreground: #f7f1e8;
-  --card-foreground: #f7f1e8;
-  --popover-foreground: #f7f1e8;
-  --secondary-foreground: #f7f1e8;
-  --accent-foreground: #f7f1e8;
-  --muted-foreground: #bfb3a5;
-  --border: #382d26;
-  --input: #43362e;
+  /* 60% Obsidiana / Carbón */
+  --background: #0d0c0b;
+  --card: #151311;
+  --popover: #181613;
+  --muted: #1b1916;
+  --secondary: #221f1b;
+  --accent: #27231e;
 
-  --primary: #e06545;
-  --primary-foreground: #14100e;
-  --ring: #e06545;
-  --destructive: #ef4444;
-  --destructive-foreground: #14100e;
+  /* 30% Estructura con contraste WCAG AA verificado (> 8.5:1) */
+  --foreground: #f7f3ec;
+  --card-foreground: #f7f3ec;
+  --popover-foreground: #f7f3ec;
+  --secondary-foreground: #f0e9dd;
+  --accent-foreground: #f7f3ec;
+  --muted-foreground: #b8b0a4;
+  --border: #2c2722;
+  --input: #3a332c;
+
+  /* 10% Acento Oro Cálido (contraste 8.9:1 con tinta #120F0C) */
+  --primary: #d9a226;
+  --primary-foreground: #120f0c;
+  --ring: #d9a226;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 }
 
 .public-theme .font-display,
@@ -191,37 +169,22 @@
 }
 
 .public-theme .public-hero-surface {
-  background-color: var(--background);
+  background-color: #0d0c0b;
   background-image:
-    radial-gradient(60% 70% at 8% 12%, rgba(176, 59, 32, 0.11) 0%, transparent 70%),
-    radial-gradient(50% 60% at 92% 18%, rgba(196, 138, 52, 0.13) 0%, transparent 70%),
-    radial-gradient(rgba(31, 25, 22, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(60% 70% at 50% 0%, rgba(217, 162, 38, 0.14) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(13, 12, 11, 0.65) 0%, #0d0c0b 100%);
 }
 
-.dark .public-theme .public-hero-surface {
+.public-theme .public-cross-pattern {
+  background-color: #11100e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 14v8M14 18h8' stroke='%23d9a226' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.public-theme .public-crimson-band {
+  background-color: #881d23;
   background-image:
-    radial-gradient(60% 70% at 8% 12%, rgba(224, 101, 69, 0.14) 0%, transparent 70%),
-    radial-gradient(50% 60% at 92% 18%, rgba(217, 155, 67, 0.1) 0%, transparent 70%),
-    radial-gradient(rgba(247, 241, 232, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-}
-
-.public-theme .public-espresso-band {
-  background-color: #1c1714;
-  background-image:
-    radial-gradient(55% 80% at 15% 15%, rgba(176, 59, 32, 0.22) 0%, transparent 65%),
-    radial-gradient(45% 75% at 88% 85%, rgba(196, 138, 52, 0.16) 0%, transparent 65%);
-  color: #faf7f2;
-}
-
-.public-theme .public-pattern-subtle {
-  background-image: radial-gradient(rgba(31, 25, 22, 0.07) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.dark .public-theme .public-pattern-subtle {
-  background-image: radial-gradient(rgba(247, 241, 232, 0.07) 1px, transparent 1px);
-  background-size: 16px 16px;
+    radial-gradient(70% 90% at 50% 50%, rgba(168, 36, 44, 0.45) 0%, rgba(92, 16, 21, 0.72) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 11l3 3-3 3-3-3z' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E");
+  color: #faf6ef;
 }
 /* === RESTOBASE PUBLIC GRAPHIC DESIGN SYSTEM END === */

@@ -10,7 +10,6 @@ import {
   Search,
   ShoppingBag,
   Store,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,9 @@ import type {
   PublicMenuItem,
 } from "../types";
 import { FOCUS_RING_CLASS, formatCurrency } from "../utils/formatters";
+import { getDishFallbackImage } from "../utils/media";
 import { AccessibleDialog } from "./AccessibleDialog";
+import { EditorialHeading } from "./EditorialHeading";
 
 const TAG_LABELS: Record<string, string> = {
   recomendado: "Recomendado",
@@ -35,24 +36,12 @@ const TAG_LABELS: Record<string, string> = {
 };
 
 const TAG_STYLES: Record<string, string> = {
-  recomendado:
-    "border border-primary/25 bg-primary/10 text-primary",
-  vegetariano:
-    "border border-lime-800/20 bg-lime-900/10 text-lime-900 dark:border-lime-400/25 dark:bg-lime-400/15 dark:text-lime-200",
-  vegano:
-    "border border-emerald-800/20 bg-emerald-900/10 text-emerald-900 dark:border-emerald-400/25 dark:bg-emerald-400/15 dark:text-emerald-200",
-  sin_gluten:
-    "border border-amber-800/20 bg-amber-900/10 text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/15 dark:text-amber-200",
-  picante:
-    "border border-red-800/20 bg-red-900/10 text-red-900 dark:border-red-400/25 dark:bg-red-400/15 dark:text-red-200",
+  recomendado: "border border-primary/40 bg-primary/15 text-primary",
+  vegetariano: "border border-lime-400/35 bg-lime-400/10 text-lime-300",
+  vegano: "border border-emerald-400/35 bg-emerald-400/10 text-emerald-300",
+  sin_gluten: "border border-amber-400/35 bg-amber-400/10 text-amber-300",
+  picante: "border border-red-400/40 bg-red-500/15 text-[#FCA5A5]",
 };
-
-const CATEGORY_ART_PALETTES = [
-  "from-[#F5E4D3] via-[#EFE0CE] to-[#E6CEB8] text-[#7A2D18] dark:from-[#36221A] dark:via-[#2C1D17] dark:to-[#241813] dark:text-[#F09A7E]",
-  "from-[#EFEAD8] via-[#E8E1CA] to-[#DDD4B8] text-[#5B4A1E] dark:from-[#2D2719] dark:via-[#252016] dark:to-[#1E1A12] dark:text-[#E8C574]",
-  "from-[#E8ECE0] via-[#DFE5D5] to-[#D2DBC5] text-[#355124] dark:from-[#1E291B] dark:via-[#192217] dark:to-[#141B12] dark:text-[#B4D49B]",
-  "from-[#F0E3DD] via-[#E8D7CF] to-[#DEC7BC] text-[#6B2D24] dark:from-[#311F1D] dark:via-[#281A18] dark:to-[#201413] dark:text-[#EA9B90]",
-];
 
 interface PendingBranchSwitchState {
   currentBranchName: string;
@@ -343,26 +332,20 @@ export function BranchMenuView() {
 
   return (
     <div>
-      {/* Cabecera atmosférica de Carta */}
-      <section className="public-hero-surface border-b border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Carta por sucursal
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Carta Digital
-            </h1>
-            <p className="max-w-prose text-sm text-muted-foreground">
-              Selecciona tu sucursal para consultar precios vigentes, stock del
-              día y personalizar tu pedido.
-            </p>
-          </div>
+      {/* Cabecera atmosférica Dark Hospitality */}
+      <section className="public-hero-surface border-b border-border py-12">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+          <EditorialHeading
+            as="h1"
+            lead="Carta"
+            accent="Digital"
+            subtitle="Selecciona tu sucursal para explorar platos disponibles hoy, personalizar acompañamientos y realizar tu pedido."
+          />
 
           <div
             role="group"
             aria-label="Seleccionar sucursal"
-            className="flex flex-wrap gap-2"
+            className="flex flex-wrap justify-center gap-3"
           >
             {branches.map((branch) => {
               const isSelected = branch.slug === activeSlug;
@@ -373,10 +356,10 @@ export function BranchMenuView() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectBranch(branch.slug)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${FOCUS_RING_CLASS} ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all ${FOCUS_RING_CLASS} ${
                     isSelected
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent"
+                      ? "border-primary bg-primary text-primary-foreground shadow-md"
+                      : "border-border bg-card text-[#F0EAE0] hover:border-primary/60 hover:text-primary"
                   }`}
                 >
                   <Store className="h-4 w-4" aria-hidden="true" />
@@ -393,14 +376,14 @@ export function BranchMenuView() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300"
+            className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-300"
           >
             <span>{bannerNotice}</span>
             <button
               type="button"
               onClick={() => setBannerNotice(null)}
               aria-label="Cerrar aviso"
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-emerald-600/15 ${FOCUS_RING_CLASS}`}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-emerald-500/20 ${FOCUS_RING_CLASS}`}
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -408,7 +391,7 @@ export function BranchMenuView() {
         )}
 
         {menuData && (
-          <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:grid-cols-12">
+          <div className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-12">
             <div className="relative sm:col-span-6">
               <label htmlFor="menu-search-input" className="sr-only">
                 Buscar plato o bebida
@@ -423,7 +406,7 @@ export function BranchMenuView() {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Buscar plato, entrada o bebida..."
-                className={`min-h-11 w-full rounded-xl border border-input bg-background py-2 pr-3 pl-10 text-sm ${FOCUS_RING_CLASS}`}
+                className={`min-h-11 w-full rounded-md border border-input bg-background py-2 pr-3 pl-10 text-sm text-foreground ${FOCUS_RING_CLASS}`}
               />
             </div>
 
@@ -435,7 +418,7 @@ export function BranchMenuView() {
                 id="menu-category-filter"
                 value={activeCategorySlug}
                 onChange={(event) => setActiveCategorySlug(event.target.value)}
-                className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ${FOCUS_RING_CLASS}`}
               >
                 <option value="all">Todas las categorías</option>
                 {menuData.categories.map((cat) => (
@@ -454,7 +437,7 @@ export function BranchMenuView() {
                 id="menu-tag-filter"
                 value={activeTag}
                 onChange={(event) => setActiveTag(event.target.value)}
-                className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ${FOCUS_RING_CLASS}`}
               >
                 <option value="all">Todas las preferencias</option>
                 {Object.entries(TAG_LABELS).map(([key, label]) => (
@@ -470,7 +453,7 @@ export function BranchMenuView() {
         {menuError && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/15 p-5 text-sm text-[#FCA5A5]"
           >
             <span>{menuError}</span>
             <Button
@@ -496,26 +479,26 @@ export function BranchMenuView() {
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="overflow-hidden rounded-2xl border border-border bg-card"
+                className="overflow-hidden rounded-xl border border-border bg-card"
               >
                 <div className="aspect-[16/10] animate-pulse bg-muted" />
                 <div className="space-y-3 p-5">
                   <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
                   <div className="h-4 w-full animate-pulse rounded bg-muted" />
-                  <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
+                  <div className="h-11 w-full animate-pulse rounded-md bg-muted" />
                 </div>
               </div>
             ))}
           </div>
         ) : filteredCategories.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-primary">
+          <div className="flex flex-col items-center rounded-xl border border-border bg-card px-6 py-14 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
               <Search className="h-6 w-6" aria-hidden="true" />
             </div>
-            <p className="font-display text-lg font-bold">
+            <p className="font-display text-lg font-bold uppercase tracking-wide text-[#F7F3EC]">
               No encontramos platos con los filtros actuales
             </p>
-            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
               Prueba quitando algún filtro o explorando otra categoría de la
               carta.
             </p>
@@ -523,7 +506,7 @@ export function BranchMenuView() {
               <Button
                 type="button"
                 variant="outline"
-                className="mt-4 min-h-11 rounded-xl"
+                className="mt-5 min-h-11 rounded-md border-primary/70 text-xs font-bold uppercase tracking-[0.14em] text-primary hover:bg-primary hover:text-primary-foreground"
                 onClick={() => {
                   setSearchTerm("");
                   setActiveCategorySlug("all");
@@ -535,101 +518,74 @@ export function BranchMenuView() {
             )}
           </div>
         ) : (
-          <div className="space-y-12">
-            {filteredCategories.map((category, categoryIdx) => {
-              const artPalette =
-                CATEGORY_ART_PALETTES[
-                  categoryIdx % CATEGORY_ART_PALETTES.length
-                ];
-
-              return (
-                <section key={category.id} className="space-y-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-                    <div>
-                      <h2 className="text-2xl font-bold tracking-tight">
-                        {category.name}
-                      </h2>
-                      {category.description && (
-                        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-                          {category.description}
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {category.items.length}{" "}
-                      {category.items.length === 1 ? "opción" : "opciones"}
-                    </span>
+          <div className="space-y-14">
+            {filteredCategories.map((category, categoryIdx) => (
+              <section key={category.id} className="space-y-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#F7F3EC]">
+                      {category.name}
+                    </h2>
+                    {category.description && (
+                      <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+                        {category.description}
+                      </p>
+                    )}
                   </div>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                    {category.items.length}{" "}
+                    {category.items.length === 1 ? "opción" : "opciones"}
+                  </span>
+                </div>
 
-                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {category.items.map((item) => (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {category.items.map((item, itemIdx) => {
+                    const photoUrl =
+                      item.image_url ||
+                      getDishFallbackImage(categoryIdx, itemIdx);
+
+                    return (
                       <article
                         key={item.id}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                        className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-md transition-all hover:border-primary/50"
                       >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden">
-                          {item.image_url ? (
-                            <>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={item.image_url}
-                                alt={item.name}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25"
-                              />
-                            </>
-                          ) : (
-                            <div
-                              className={`public-pattern-subtle relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br p-5 text-center ${artPalette}`}
-                            >
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-3 rounded-xl border border-current/15"
-                              />
-                              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-current/25 bg-card/75 shadow-2xs">
-                                <UtensilsCrossed
-                                  className="h-5 w-5"
-                                  aria-hidden="true"
-                                />
-                              </div>
-                              <p className="font-display mt-2.5 text-sm font-bold tracking-tight">
-                                {category.name}
-                              </p>
-                              <span className="mt-0.5 text-xs opacity-80">
-                                Preparado al momento
-                              </span>
-                            </div>
-                          )}
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photoUrl}
+                            alt={item.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25"
+                          />
 
                           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                             {item.is_featured && (
-                              <span className="rounded-full bg-[#B45309] px-3 py-0.5 text-xs font-semibold text-white shadow-sm">
+                              <span className="rounded-full bg-primary px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
                                 Destacado
                               </span>
                             )}
                             {item.is_combo && (
-                              <span className="rounded-full bg-[#1C1714] px-3 py-0.5 text-xs font-semibold text-[#FAF7F2] shadow-sm">
+                              <span className="rounded-full bg-[#881D23] px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#FAF6EF] shadow-sm">
                                 Combo
                               </span>
                             )}
                           </div>
+
+                          <span className="absolute right-3 bottom-3 rounded-md border border-primary/50 bg-[#0D0C0B]/90 px-3 py-1 font-mono text-sm font-bold tabular-nums text-primary backdrop-blur-xs">
+                            {formatCurrency(item.price, currencySymbol)}
+                          </span>
                         </div>
 
                         <div className="flex flex-1 flex-col justify-between p-5">
                           <div className="space-y-2.5">
-                            <div className="flex items-start justify-between gap-3">
-                              <h3 className="text-lg font-bold leading-snug text-foreground">
-                                {item.name}
-                              </h3>
-                              <span className="shrink-0 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-primary">
-                                {formatCurrency(item.price, currencySymbol)}
-                              </span>
-                            </div>
+                            <h3 className="font-display text-lg font-bold tracking-[0.04em] text-[#F7F3EC]">
+                              {item.name}
+                            </h3>
 
                             {item.short_description && (
                               <p className="text-sm leading-relaxed text-muted-foreground">
@@ -645,7 +601,7 @@ export function BranchMenuView() {
                                     key={tag}
                                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                                       TAG_STYLES[tag] ??
-                                      "bg-secondary text-secondary-foreground"
+                                      "border border-border bg-secondary text-secondary-foreground"
                                     }`}
                                   >
                                     {TAG_LABELS[tag] ?? tag}
@@ -663,7 +619,7 @@ export function BranchMenuView() {
                           <div className="mt-5 pt-3">
                             <Button
                               type="button"
-                              className="min-h-11 w-full rounded-xl font-semibold"
+                              className="min-h-11 w-full rounded-md text-xs font-bold uppercase tracking-[0.14em]"
                               onClick={() => openItemConfigurator(item)}
                             >
                               <ShoppingBag
@@ -672,16 +628,16 @@ export function BranchMenuView() {
                               />
                               {item.modifier_groups.length > 0
                                 ? "Personalizar y agregar"
-                                : "Agregar al carrito"}
+                                : "Agregar al pedido"}
                             </Button>
                           </div>
                         </div>
                       </article>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </div>
@@ -695,12 +651,15 @@ export function BranchMenuView() {
       >
         {selectedItem && (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-border bg-muted/50 px-6 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border bg-muted px-6 py-4">
               <div>
-                <h2 id="item-config-title" className="text-lg font-bold">
+                <h2
+                  id="item-config-title"
+                  className="font-display text-lg font-bold uppercase tracking-wide text-[#F7F3EC]"
+                >
                   {selectedItem.name}
                 </h2>
-                <p className="text-xs font-medium tabular-nums text-muted-foreground">
+                <p className="text-xs font-medium tabular-nums text-primary">
                   {formatCurrency(selectedItem.price, currencySymbol)} ·{" "}
                   {menuData?.branch.name}
                 </p>
@@ -709,7 +668,7 @@ export function BranchMenuView() {
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Cerrar personalización de plato"
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -725,7 +684,7 @@ export function BranchMenuView() {
               {modalError && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+                  className="rounded-lg border border-destructive/40 bg-destructive/15 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
                 >
                   {modalError}
                 </div>
@@ -737,13 +696,13 @@ export function BranchMenuView() {
                   className="space-y-2.5 rounded-xl border border-border p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <legend className="text-sm font-bold text-foreground">
+                    <legend className="text-sm font-bold text-[#F7F3EC]">
                       {group.name}
                     </legend>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         group.is_required
-                          ? "bg-primary/12 text-primary"
+                          ? "bg-primary/15 text-primary"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -768,10 +727,10 @@ export function BranchMenuView() {
                         <label
                           key={option.id}
                           htmlFor={optionInputId}
-                          className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors ${
+                          className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-sm transition-colors ${
                             checked
-                              ? "border-primary bg-primary/10 font-medium text-foreground"
-                              : "border-border bg-background hover:bg-muted/50"
+                              ? "border-primary bg-primary/15 font-medium text-[#F7F3EC]"
+                              : "border-border bg-background hover:bg-accent"
                           }`}
                         >
                           <span className="flex items-center gap-3">
@@ -797,7 +756,7 @@ export function BranchMenuView() {
                             <span>{option.name}</span>
                           </span>
                           {option.price_adjustment > 0 && (
-                            <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-muted-foreground">
+                            <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-primary">
                               +{" "}
                               {formatCurrency(
                                 option.price_adjustment,
@@ -826,18 +785,18 @@ export function BranchMenuView() {
                   value={itemNotes}
                   onChange={(event) => setItemNotes(event.target.value)}
                   placeholder="Ej. Sin ají, salsa aparte..."
-                  className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                  className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-6 py-4">
-              <div className="inline-flex items-center rounded-xl border border-border bg-card">
+            <div className="flex items-center justify-between gap-3 border-t border-border bg-muted px-6 py-4">
+              <div className="inline-flex items-center rounded-md border border-border bg-background">
                 <button
                   type="button"
                   onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                   aria-label="Disminuir cantidad"
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-l-xl hover:bg-accent ${FOCUS_RING_CLASS}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-l-md hover:bg-accent ${FOCUS_RING_CLASS}`}
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -851,7 +810,7 @@ export function BranchMenuView() {
                   type="button"
                   onClick={() => setQuantity((prev) => Math.min(50, prev + 1))}
                   aria-label="Aumentar cantidad"
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-r-xl hover:bg-accent ${FOCUS_RING_CLASS}`}
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-r-md hover:bg-accent ${FOCUS_RING_CLASS}`}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -859,7 +818,7 @@ export function BranchMenuView() {
 
               <Button
                 type="button"
-                className="min-h-11 flex-1 rounded-xl font-semibold tabular-nums"
+                className="min-h-11 flex-1 rounded-md text-xs font-bold uppercase tracking-[0.12em] tabular-nums"
                 onClick={handleConfirmAddToCart}
               >
                 Agregar · {formatCurrency(modalUnitTotal, currencySymbol)}
@@ -881,11 +840,14 @@ export function BranchMenuView() {
         {pendingBranchSwitch && (
           <div className="space-y-4 p-6">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 id="branch-switch-title" className="text-base font-bold">
+                <h2
+                  id="branch-switch-title"
+                  className="font-display text-base font-bold uppercase tracking-wide text-[#F7F3EC]"
+                >
                   ¿Cambiar de sede en tu carrito?
                 </h2>
                 <p
@@ -913,14 +875,14 @@ export function BranchMenuView() {
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 rounded-xl"
+                className="min-h-11 rounded-md"
                 onClick={() => setPendingBranchSwitch(null)}
               >
                 Mantener carrito actual
               </Button>
               <Button
                 type="button"
-                className="min-h-11 rounded-xl"
+                className="min-h-11 rounded-md text-xs font-bold uppercase tracking-[0.1em]"
                 onClick={handleConfirmBranchReplacement}
               >
                 Sí, cambiar a {pendingBranchSwitch.input.branch.name}

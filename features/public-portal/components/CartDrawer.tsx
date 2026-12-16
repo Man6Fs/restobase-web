@@ -157,19 +157,20 @@ export function CartDrawer() {
       labelledBy="cart-drawer-title"
       variant="drawer"
     >
-      <div className="flex items-center justify-between border-b border-border bg-muted/50 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-border bg-muted px-5 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id="cart-drawer-title" className="text-base font-bold">
+            <h2
+              id="cart-drawer-title"
+              className="font-display text-base font-bold uppercase tracking-wider text-[#F7F3EC]"
+            >
               Tu Pedido
             </h2>
             {branch && (
-              <p className="truncate text-xs text-muted-foreground">
-                {branch.name}
-              </p>
+              <p className="truncate text-xs text-primary">{branch.name}</p>
             )}
           </div>
         </div>
@@ -178,7 +179,7 @@ export function CartDrawer() {
           type="button"
           onClick={handleClose}
           aria-label="Cerrar panel de carrito"
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_RING_CLASS}`}
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -189,31 +190,33 @@ export function CartDrawer() {
           <div
             role="status"
             aria-live="polite"
-            className="space-y-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5"
+            className="space-y-5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-5"
           >
-            <div className="flex items-start gap-3 text-emerald-700 dark:text-emerald-400">
+            <div className="flex items-start gap-3 text-emerald-300">
               <CheckCircle2
                 className="mt-0.5 h-6 w-6 shrink-0"
                 aria-hidden="true"
               />
               <div>
-                <h3 className="text-base font-bold">Pedido registrado</h3>
-                <p className="font-mono text-xs font-semibold">
+                <h3 className="font-display text-base font-bold uppercase tracking-wide text-[#F7F3EC]">
+                  Pedido registrado
+                </h3>
+                <p className="font-mono text-xs font-semibold text-primary">
                   {completedOrder.code}
                 </p>
               </div>
             </div>
 
-            <dl className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm">
+            <dl className="space-y-2 rounded-lg border border-border bg-card p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted-foreground">Sede</dt>
-                <dd className="font-semibold text-foreground">
+                <dd className="font-semibold text-[#F7F3EC]">
                   {completedOrder.branch?.name}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted-foreground">Total</dt>
-                <dd className="font-mono font-bold tabular-nums text-foreground">
+                <dd className="font-mono font-bold tabular-nums text-primary">
                   {formatCurrency(
                     completedOrder.total,
                     completedCurrency || completedOrder.currency_code,
@@ -222,7 +225,7 @@ export function CartDrawer() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted-foreground">Método</dt>
-                <dd className="font-medium text-foreground">
+                <dd className="font-medium text-[#F7F3EC]">
                   {completedOrder.checkout_method === "whatsapp"
                     ? "WhatsApp"
                     : "Pasarela en línea"}
@@ -236,7 +239,7 @@ export function CartDrawer() {
                   href={completedOrder.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 ${FOCUS_RING_CLASS}`}
+                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-emerald-700 ${FOCUS_RING_CLASS}`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Enviar pedido por WhatsApp</span>
@@ -246,19 +249,19 @@ export function CartDrawer() {
 
             {completedOrder.checkout_method === "gateway" &&
               completedOrder.gateway && (
-                <div className="space-y-1.5 rounded-xl border border-border bg-card p-4 text-xs">
-                  <p className="font-semibold text-foreground">
+                <div className="space-y-1.5 rounded-lg border border-border bg-card p-4 text-xs">
+                  <p className="font-semibold text-[#F7F3EC]">
                     Intento de pago generado
                   </p>
                   <p>
                     Referencia:{" "}
-                    <span className="font-mono font-semibold">
+                    <span className="font-mono font-semibold text-primary">
                       {completedOrder.gateway.payment_reference}
                     </span>
                   </p>
                   <p>
                     Estado:{" "}
-                    <span className="font-semibold uppercase">
+                    <span className="font-semibold uppercase text-[#F7F3EC]">
                       {completedOrder.gateway.status}
                     </span>
                   </p>
@@ -273,14 +276,14 @@ export function CartDrawer() {
               <Link
                 href={`/seguimiento?codigo=${encodeURIComponent(completedOrder.code)}`}
                 onClick={handleClose}
-                className={`inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold hover:bg-accent ${FOCUS_RING_CLASS}`}
+                className={`inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary/70 bg-transparent px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-primary hover:bg-primary hover:text-primary-foreground ${FOCUS_RING_CLASS}`}
               >
                 Ver seguimiento del pedido
               </Link>
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
+                className="min-h-11 rounded-md"
                 onClick={handleClose}
               >
                 Seguir explorando
@@ -289,18 +292,20 @@ export function CartDrawer() {
           </div>
         ) : cart.items.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted text-primary">
               <ShoppingBag className="h-8 w-8" aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold">Tu carrito está vacío</p>
-            <p className="mt-1.5 max-w-xs text-sm text-muted-foreground">
+            <p className="font-display text-base font-bold uppercase tracking-wide text-[#F7F3EC]">
+              Tu carrito está vacío
+            </p>
+            <p className="mt-2 max-w-xs text-sm text-muted-foreground">
               Elige una sucursal en nuestra carta para agregar tus platos
               favoritos.
             </p>
             <Link
               href="/carta"
               onClick={handleClose}
-              className={`mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 ${FOCUS_RING_CLASS}`}
+              className={`mt-6 inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary-foreground hover:brightness-110 ${FOCUS_RING_CLASS}`}
             >
               Ir a la carta
             </Link>
@@ -311,11 +316,11 @@ export function CartDrawer() {
               {cart.items.map((line) => (
                 <li
                   key={line.lineKey}
-                  className="rounded-xl border border-border bg-background p-3.5"
+                  className="rounded-lg border border-border bg-background p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">
+                      <p className="text-sm font-semibold text-[#F7F3EC]">
                         {line.name}
                       </p>
                       {line.modifiers.length > 0 && (
@@ -335,21 +340,21 @@ export function CartDrawer() {
                       type="button"
                       onClick={() => removeItem(line.lineKey)}
                       aria-label={`Eliminar ${line.name} del carrito`}
-                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive ${FOCUS_RING_CLASS}`}
+                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/15 hover:text-[#FCA5A5] ${FOCUS_RING_CLASS}`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-3">
-                    <div className="inline-flex items-center rounded-lg border border-border bg-card">
+                    <div className="inline-flex items-center rounded-md border border-border bg-card">
                       <button
                         type="button"
                         onClick={() =>
                           updateQuantity(line.lineKey, line.quantity - 1)
                         }
                         aria-label={`Disminuir cantidad de ${line.name}`}
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-l-lg hover:bg-accent ${FOCUS_RING_CLASS}`}
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-l-md hover:bg-accent ${FOCUS_RING_CLASS}`}
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -365,13 +370,13 @@ export function CartDrawer() {
                           updateQuantity(line.lineKey, line.quantity + 1)
                         }
                         aria-label={`Aumentar cantidad de ${line.name}`}
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-r-lg hover:bg-accent ${FOCUS_RING_CLASS}`}
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-r-md hover:bg-accent ${FOCUS_RING_CLASS}`}
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
 
-                    <span className="font-mono text-sm font-bold tabular-nums">
+                    <span className="font-mono text-sm font-bold tabular-nums text-primary">
                       {formatCurrency(
                         calculateCartLineTotal(line),
                         currencySymbol,
@@ -382,12 +387,12 @@ export function CartDrawer() {
               ))}
             </ul>
 
-            <div className="rounded-xl border border-border bg-muted/50 p-4">
+            <div className="rounded-lg border border-border bg-muted p-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
                   Productos ({totalItems})
                 </span>
-                <span className="font-mono text-lg font-bold tabular-nums">
+                <span className="font-mono text-lg font-bold tabular-nums text-primary">
                   {formatCurrency(totalAmount, currencySymbol)}
                 </span>
               </div>
@@ -399,7 +404,7 @@ export function CartDrawer() {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+                className="rounded-lg border border-destructive/40 bg-destructive/15 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
               >
                 {errorMessage}
               </div>
@@ -410,7 +415,7 @@ export function CartDrawer() {
               className="space-y-4"
             >
               <fieldset className="space-y-2">
-                <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <legend className="text-xs font-semibold uppercase tracking-wider text-primary">
                   Modalidad de entrega
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -419,7 +424,7 @@ export function CartDrawer() {
                       type="button"
                       aria-pressed={effectiveFulfillment === "pickup"}
                       onClick={() => setSelectedFulfillment("pickup")}
-                      className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${FOCUS_RING_CLASS} ${
+                      className={`min-h-11 rounded-md border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${FOCUS_RING_CLASS} ${
                         effectiveFulfillment === "pickup"
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background hover:bg-accent"
@@ -433,7 +438,7 @@ export function CartDrawer() {
                       type="button"
                       aria-pressed={effectiveFulfillment === "delivery"}
                       onClick={() => setSelectedFulfillment("delivery")}
-                      className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${FOCUS_RING_CLASS} ${
+                      className={`min-h-11 rounded-md border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${FOCUS_RING_CLASS} ${
                         effectiveFulfillment === "delivery"
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background hover:bg-accent"
@@ -446,13 +451,13 @@ export function CartDrawer() {
               </fieldset>
 
               <fieldset className="space-y-2">
-                <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <legend className="text-xs font-semibold uppercase tracking-wider text-primary">
                   Canal para finalizar pedido
                 </legend>
                 {!whatsappEnabled && !gatewayEnabled ? (
                   <div
                     role="alert"
-                    className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+                    className="rounded-lg border border-destructive/40 bg-destructive/15 p-3 text-xs text-[#FCA5A5]"
                   >
                     Esta sede no tiene canales de pedido online habilitados en
                     este momento.
@@ -464,18 +469,18 @@ export function CartDrawer() {
                         type="button"
                         aria-pressed={effectiveCheckout === "whatsapp"}
                         onClick={() => setSelectedCheckout("whatsapp")}
-                        className={`flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left text-xs transition-colors ${FOCUS_RING_CLASS} ${
+                        className={`flex min-h-14 items-center gap-3 rounded-lg border p-3 text-left text-xs transition-colors ${FOCUS_RING_CLASS} ${
                           effectiveCheckout === "whatsapp"
-                            ? "border-emerald-600 bg-emerald-500/10"
-                            : "border-border hover:bg-accent"
+                            ? "border-emerald-500 bg-emerald-500/15"
+                            : "border-border bg-background hover:bg-accent"
                         }`}
                       >
                         <MessageCircle
-                          className="h-5 w-5 shrink-0 text-emerald-600"
+                          className="h-5 w-5 shrink-0 text-emerald-400"
                           aria-hidden="true"
                         />
                         <div>
-                          <p className="font-semibold text-foreground">
+                          <p className="font-semibold text-[#F7F3EC]">
                             Enviar pedido por WhatsApp
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -490,10 +495,10 @@ export function CartDrawer() {
                         type="button"
                         aria-pressed={effectiveCheckout === "gateway"}
                         onClick={() => setSelectedCheckout("gateway")}
-                        className={`flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left text-xs transition-colors ${FOCUS_RING_CLASS} ${
+                        className={`flex min-h-14 items-center gap-3 rounded-lg border p-3 text-left text-xs transition-colors ${FOCUS_RING_CLASS} ${
                           effectiveCheckout === "gateway"
-                            ? "border-primary bg-primary/10"
-                            : "border-border hover:bg-accent"
+                            ? "border-primary bg-primary/15"
+                            : "border-border bg-background hover:bg-accent"
                         }`}
                       >
                         <CreditCard
@@ -501,7 +506,7 @@ export function CartDrawer() {
                           aria-hidden="true"
                         />
                         <div>
-                          <p className="font-semibold text-foreground">
+                          <p className="font-semibold text-[#F7F3EC]">
                             Pagar con pasarela en línea
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -518,7 +523,7 @@ export function CartDrawer() {
                 <div className="space-y-1">
                   <label
                     htmlFor="cart-customer-name"
-                    className="text-xs font-medium text-foreground"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Nombre completo *
                   </label>
@@ -530,14 +535,14 @@ export function CartDrawer() {
                     value={customerName}
                     onChange={(event) => setCustomerName(event.target.value)}
                     placeholder="Ej. Ana Mendoza"
-                    className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label
                     htmlFor="cart-customer-phone"
-                    className="text-xs font-medium text-foreground"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Teléfono / WhatsApp *
                   </label>
@@ -549,14 +554,14 @@ export function CartDrawer() {
                     value={customerPhone}
                     onChange={(event) => setCustomerPhone(event.target.value)}
                     placeholder="Ej. 987 654 321"
-                    className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label
                     htmlFor="cart-customer-email"
-                    className="text-xs font-medium text-foreground"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Correo electrónico (opcional)
                   </label>
@@ -567,7 +572,7 @@ export function CartDrawer() {
                     value={customerEmail}
                     onChange={(event) => setCustomerEmail(event.target.value)}
                     placeholder="nombre@correo.com"
-                    className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
@@ -575,7 +580,7 @@ export function CartDrawer() {
                   <div className="space-y-1">
                     <label
                       htmlFor="cart-delivery-address"
-                      className="text-xs font-medium text-foreground"
+                      className="text-xs font-semibold text-foreground"
                     >
                       Dirección de entrega y referencia *
                     </label>
@@ -589,7 +594,7 @@ export function CartDrawer() {
                         setDeliveryAddress(event.target.value)
                       }
                       placeholder="Calle, número, piso y referencia"
-                      className={`min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                      className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                     />
                   </div>
                 )}
@@ -597,7 +602,7 @@ export function CartDrawer() {
                 <div className="space-y-1">
                   <label
                     htmlFor="cart-order-notes"
-                    className="text-xs font-medium text-foreground"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Indicaciones adicionales (opcional)
                   </label>
@@ -607,14 +612,14 @@ export function CartDrawer() {
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
                     placeholder="Ej. Timbre malogrado, cubiertos descartables..."
-                    className={`w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
               </div>
 
               <Button
                 type="submit"
-                className="min-h-12 w-full text-sm font-semibold"
+                className="min-h-12 w-full rounded-md text-xs font-bold uppercase tracking-[0.14em]"
                 disabled={submitting || !effectiveCheckout}
               >
                 {submitting
