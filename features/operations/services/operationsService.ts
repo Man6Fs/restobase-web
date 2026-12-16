@@ -80,6 +80,7 @@ export interface OrdersFilterParams {
   branch_id?: number;
   status?: string;
   channel?: string;
+  payment_status?: string;
   search?: string;
   page?: number;
   per_page?: number;
@@ -97,6 +98,9 @@ export async function fetchInternalOrders(
   }
   if (params.channel) {
     query.set("channel", params.channel);
+  }
+  if (params.payment_status) {
+    query.set("payment_status", params.payment_status);
   }
   if (params.search) {
     query.set("search", params.search);

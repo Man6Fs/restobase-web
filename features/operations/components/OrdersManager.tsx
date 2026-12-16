@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -897,6 +898,17 @@ export function OrdersManager() {
                     Marcar entregado
                   </Button>
                 )}
+
+                {can("cash_registers.collect") &&
+                  detailOrder.status !== "cancelled" &&
+                  detailOrder.payment_status !== "paid" && (
+                    <Link
+                      href="/cpanel/finanzas/caja"
+                      className="inline-flex items-center rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      Cobrar en caja
+                    </Link>
+                  )}
 
                 {canCancel &&
                   !["delivered", "cancelled"].includes(detailOrder.status) && (
