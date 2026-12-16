@@ -14,6 +14,7 @@ import { BffError } from "@/lib/bff/client";
 import { fetchPublicOrderByCode } from "../services/publicPortalService";
 import type { PublicOrderRecord } from "../types";
 import { FOCUS_RING_CLASS, formatCurrency } from "../utils/formatters";
+import { EditorialHeading } from "./EditorialHeading";
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
   pending_whatsapp: "Pendiente de confirmación por WhatsApp",
@@ -117,33 +118,26 @@ export function OrderTrackingView() {
 
   return (
     <div>
-      <section className="public-hero-surface border-b border-border">
-        <div className="mx-auto max-w-2xl space-y-2 px-4 py-12 text-center sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Estado en tiempo real
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Seguimiento de Pedido
-          </h1>
-          <p className="mx-auto max-w-prose text-sm text-muted-foreground">
-            Ingresa tu código de pedido (ej.{" "}
-            <span className="font-mono font-semibold text-foreground">
-              ORD-20261216-XXXXXX
-            </span>
-            ) para consultar su avance.
-          </p>
+      <section className="public-hero-surface border-b border-border py-14">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6">
+          <EditorialHeading
+            as="h1"
+            lead="Seguimiento de"
+            accent="Pedido"
+            subtitle="Ingresa tu código de pedido (ej. ORD-20261216-XXXXXX) para consultar su avance en tiempo real."
+          />
         </div>
       </section>
 
-      <div className="mx-auto max-w-2xl space-y-6 px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-2xl space-y-6 px-4 py-12 sm:px-6">
         <form
           onSubmit={handleSearch}
-          className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-md sm:flex-row sm:items-end"
         >
           <div className="flex-1 space-y-1">
             <label
               htmlFor="tracking-code-input"
-              className="text-xs font-semibold text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-wider text-primary"
             >
               Código de pedido
             </label>
@@ -159,13 +153,13 @@ export function OrderTrackingView() {
                 value={codeInput}
                 onChange={(event) => setCodeInput(event.target.value)}
                 placeholder="ORD-YYYYMMDD-XXXXXX"
-                className={`min-h-11 w-full rounded-xl border border-input bg-background py-2 pr-3 pl-10 font-mono text-sm uppercase ${FOCUS_RING_CLASS}`}
+                className={`min-h-11 w-full rounded-md border border-input bg-background py-2 pr-3 pl-10 font-mono text-sm uppercase ${FOCUS_RING_CLASS}`}
               />
             </div>
           </div>
           <Button
             type="submit"
-            className="min-h-11 rounded-xl px-6 font-semibold"
+            className="min-h-11 rounded-md px-6 text-xs font-bold uppercase tracking-[0.14em]"
             disabled={loading}
           >
             {loading ? "Buscando..." : "Consultar"}
@@ -175,7 +169,7 @@ export function OrderTrackingView() {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/15 px-4 py-3 text-sm font-medium text-[#FCA5A5]"
           >
             {errorMessage}
           </div>
@@ -184,11 +178,11 @@ export function OrderTrackingView() {
         {loading && (
           <div
             aria-busy="true"
-            className="space-y-4 rounded-2xl border border-border bg-card p-6"
+            className="space-y-4 rounded-xl border border-border bg-card p-6"
           >
             <div className="h-6 w-48 animate-pulse rounded bg-muted" />
-            <div className="h-14 w-full animate-pulse rounded-xl bg-muted" />
-            <div className="h-24 w-full animate-pulse rounded-xl bg-muted" />
+            <div className="h-14 w-full animate-pulse rounded-lg bg-muted" />
+            <div className="h-24 w-full animate-pulse rounded-lg bg-muted" />
           </div>
         )}
 
@@ -196,11 +190,11 @@ export function OrderTrackingView() {
           <div
             role="region"
             aria-label={`Detalle del pedido ${order.code}`}
-            className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
+            className="overflow-hidden rounded-xl border border-border bg-card shadow-lg"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-muted/50 px-6 py-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-muted px-6 py-5">
               <div>
-                <p className="font-mono text-lg font-bold text-foreground">
+                <p className="font-mono text-lg font-bold text-primary">
                   {order.code}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -213,10 +207,10 @@ export function OrderTrackingView() {
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   isCancelled
-                    ? "bg-destructive/15 text-destructive"
+                    ? "border border-destructive/40 bg-destructive/15 text-[#FCA5A5]"
                     : isPendingConfirmation
-                      ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                      : "bg-primary/12 text-primary"
+                      ? "border border-amber-400/35 bg-amber-400/15 text-amber-300"
+                      : "border border-primary/40 bg-primary/15 text-primary"
                 }`}
               >
                 {ORDER_STATUS_LABELS[order.status] ?? order.status}
@@ -224,9 +218,8 @@ export function OrderTrackingView() {
             </div>
 
             <div className="space-y-6 p-6">
-              {/* Stepper visual con barra conectora continua (Gestalt) */}
               {isCancelled ? (
-                <div className="flex items-center gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-xs font-medium text-destructive">
+                <div className="flex items-center gap-2.5 rounded-lg border border-destructive/40 bg-destructive/15 p-4 text-xs font-medium text-[#FCA5A5]">
                   <XCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span>
                     Este pedido fue anulado. Si tienes consultas, comunícate por
@@ -236,7 +229,7 @@ export function OrderTrackingView() {
               ) : (
                 <div className="space-y-4">
                   {isPendingConfirmation && (
-                    <p className="rounded-xl border border-amber-600/25 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-300">
+                    <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs font-medium text-amber-200">
                       Tu pedido está registrado y a la espera de confirmación en
                       sede para ingresar a cocina.
                     </p>
@@ -272,7 +265,7 @@ export function OrderTrackingView() {
                                 completed
                                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                                   : "border-border bg-card text-muted-foreground"
-                              } ${isCurrent ? "ring-4 ring-primary/20" : ""}`}
+                              } ${isCurrent ? "ring-4 ring-primary/25" : ""}`}
                             >
                               {completed ? (
                                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -283,7 +276,7 @@ export function OrderTrackingView() {
                             <span
                               className={`mt-2 text-xs ${
                                 completed
-                                  ? "font-semibold text-foreground"
+                                  ? "font-semibold text-[#F7F3EC]"
                                   : "text-muted-foreground"
                               }`}
                             >
@@ -298,7 +291,7 @@ export function OrderTrackingView() {
               )}
 
               <div className="space-y-2.5 border-t border-border pt-4">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-primary">
                   Detalle del consumo
                 </h2>
                 {order.items.map((item) => (
@@ -307,7 +300,7 @@ export function OrderTrackingView() {
                     className="flex items-start justify-between gap-3 text-sm"
                   >
                     <div>
-                      <p className="font-medium text-foreground">
+                      <p className="font-medium text-[#F7F3EC]">
                         {item.quantity}x {item.item_name}
                       </p>
                       {item.selected_modifiers.length > 0 && (
@@ -318,7 +311,7 @@ export function OrderTrackingView() {
                         </p>
                       )}
                     </div>
-                    <span className="shrink-0 font-mono font-semibold tabular-nums">
+                    <span className="shrink-0 font-mono font-semibold tabular-nums text-[#F7F3EC]">
                       {formatCurrency(item.line_total, order.currency_code)}
                     </span>
                   </div>
@@ -326,7 +319,7 @@ export function OrderTrackingView() {
               </div>
 
               <div className="flex items-center justify-between border-t border-border pt-4 text-base font-bold">
-                <span>Total</span>
+                <span className="text-[#F7F3EC]">Total</span>
                 <span className="font-mono text-lg tabular-nums text-primary">
                   {formatCurrency(order.total, order.currency_code)}
                 </span>
@@ -337,7 +330,7 @@ export function OrderTrackingView() {
                   href={order.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 ${FOCUS_RING_CLASS}`}
+                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-emerald-700 ${FOCUS_RING_CLASS}`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Reabrir pedido en WhatsApp</span>

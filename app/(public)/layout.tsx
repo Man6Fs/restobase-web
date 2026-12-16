@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Cinzel, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { PublicShell } from "@/features/public-portal/components/PublicShell";
 
-const fraunces = Fraunces({
+const cinzel = Cinzel({
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-public-display",
@@ -39,7 +39,7 @@ export default function PublicPortalLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <div
-      className={`${fraunces.variable} ${plusJakartaSans.variable} public-theme`}
+      className={`${cinzel.variable} ${plusJakartaSans.variable} public-theme`}
     >
       <PublicShell>{children}</PublicShell>
     </div>

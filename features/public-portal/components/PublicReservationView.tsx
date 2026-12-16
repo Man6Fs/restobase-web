@@ -27,6 +27,8 @@ import type {
 import { BffError } from "@/lib/bff/client";
 import { usePublicSite } from "../context/PublicSiteProvider";
 import { FOCUS_RING_CLASS } from "../utils/formatters";
+import { getBranchCoverImage } from "../utils/media";
+import { EditorialHeading } from "./EditorialHeading";
 
 const emptySubscribe = (): (() => void) => () => {};
 const getClientTodayIso = (): string => {
@@ -74,8 +76,9 @@ export function PublicReservationView() {
   const [confirmedReservation, setConfirmedReservation] =
     useState<ReservationItem | null>(null);
 
-  const activeBranch =
-    branches.find((b) => b.slug === selectedBranchSlug) ?? branches[0] ?? null;
+  const foundIndex = branches.findIndex((b) => b.slug === selectedBranchSlug);
+  const activeBranchIndex = foundIndex >= 0 ? foundIndex : 0;
+  const activeBranch = branches[activeBranchIndex] ?? null;
   const activeDate = manualDate ?? todayIso;
   const currentRequestKey =
     activeBranch && activeDate
@@ -172,53 +175,49 @@ export function PublicReservationView() {
 
   return (
     <div>
-      <section className="public-hero-surface border-b border-border">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 py-12 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Atención en salón
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Reserva tu Mesa
-          </h1>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            Consulta disponibilidad real por sede, fecha y número de personas y
-            asegura tu espacio sin esperas.
-          </p>
+      <section className="public-hero-surface border-b border-border py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <EditorialHeading
+            as="h1"
+            lead="Reserva tu"
+            accent="Mesa"
+            subtitle="Consulta disponibilidad real por sede, fecha y número de comensales y asegura tu espacio sin esperas."
+          />
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         {confirmedReservation ? (
           <div
             role="status"
             aria-live="polite"
-            className="mx-auto max-w-2xl space-y-5 rounded-3xl border border-emerald-600/30 bg-emerald-600/5 p-6 shadow-sm"
+            className="mx-auto max-w-2xl space-y-5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-6 shadow-md"
           >
-            <div className="flex items-start gap-3 text-emerald-800 dark:text-emerald-300">
+            <div className="flex items-start gap-3 text-emerald-300">
               <CheckCircle2
                 className="mt-0.5 h-6 w-6 shrink-0"
                 aria-hidden="true"
               />
               <div>
-                <h2 className="text-xl font-bold">
+                <h2 className="font-display text-xl font-bold uppercase tracking-wide text-[#F7F3EC]">
                   Solicitud de reserva recibida
                 </h2>
-                <p className="font-mono text-xs font-semibold">
+                <p className="font-mono text-xs font-semibold text-primary">
                   Código: {confirmedReservation.code}
                 </p>
               </div>
             </div>
 
-            <dl className="grid gap-3 rounded-2xl border border-border bg-card p-5 text-sm sm:grid-cols-2">
+            <dl className="grid gap-3 rounded-lg border border-border bg-card p-5 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-muted-foreground">Sede</dt>
-                <dd className="font-semibold text-foreground">
+                <dd className="font-semibold text-[#F7F3EC]">
                   {confirmedReservation.branch?.name}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Mesa asignada</dt>
-                <dd className="font-semibold text-foreground">
+                <dd className="font-semibold text-[#F7F3EC]">
                   {confirmedReservation.dining_table
                     ? `${confirmedReservation.dining_table.name} (${confirmedReservation.dining_table.zone})`
                     : "Por asignar"}
@@ -226,20 +225,20 @@ export function PublicReservationView() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Fecha</dt>
-                <dd className="font-semibold tabular-nums text-foreground">
+                <dd className="font-semibold tabular-nums text-[#F7F3EC]">
                   {confirmedReservation.reservation_date}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Horario</dt>
-                <dd className="font-semibold tabular-nums text-foreground">
+                <dd className="font-semibold tabular-nums text-[#F7F3EC]">
                   {confirmedReservation.start_time} –{" "}
                   {confirmedReservation.end_time}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Comensales</dt>
-                <dd className="font-semibold tabular-nums text-foreground">
+                <dd className="font-semibold tabular-nums text-[#F7F3EC]">
                   {confirmedReservation.party_size}{" "}
                   {confirmedReservation.party_size === 1
                     ? "persona"
@@ -252,14 +251,14 @@ export function PublicReservationView() {
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 rounded-xl"
+                className="min-h-11 rounded-md border-primary/70 text-xs font-bold uppercase tracking-[0.12em] text-primary hover:bg-primary hover:text-primary-foreground"
                 onClick={() => setConfirmedReservation(null)}
               >
                 Realizar otra reserva
               </Button>
               <Link
                 href="/carta"
-                className={`inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-92 ${FOCUS_RING_CLASS}`}
+                className={`inline-flex min-h-11 items-center rounded-md bg-primary px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-foreground hover:brightness-110 ${FOCUS_RING_CLASS}`}
               >
                 Ver la carta
               </Link>
@@ -269,12 +268,12 @@ export function PublicReservationView() {
           <div className="grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={(event) => void handleSubmit(event)}
-              className="space-y-6 rounded-3xl border border-border bg-card p-6 shadow-xs lg:col-span-8"
+              className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-md lg:col-span-8"
             >
               {errorMessage && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+                  className="rounded-lg border border-destructive/40 bg-destructive/15 px-4 py-3 text-sm font-medium text-[#FCA5A5]"
                 >
                   {errorMessage}
                 </div>
@@ -284,7 +283,7 @@ export function PublicReservationView() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="res-branch"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="text-xs font-semibold uppercase tracking-wider text-primary"
                   >
                     Sede *
                   </label>
@@ -296,7 +295,7 @@ export function PublicReservationView() {
                       setSelectedBranchSlug(event.target.value);
                       setSelectedTime("");
                     }}
-                    className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ${FOCUS_RING_CLASS}`}
                   >
                     {branches.map((branch) => (
                       <option key={branch.id} value={branch.slug}>
@@ -309,7 +308,7 @@ export function PublicReservationView() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="res-date"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="text-xs font-semibold uppercase tracking-wider text-primary"
                   >
                     Fecha *
                   </label>
@@ -323,14 +322,14 @@ export function PublicReservationView() {
                       setManualDate(event.target.value);
                       setSelectedTime("");
                     }}
-                    className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm tabular-nums ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums text-foreground ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="res-party-size"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="text-xs font-semibold uppercase tracking-wider text-primary"
                   >
                     Personas *
                   </label>
@@ -352,18 +351,15 @@ export function PublicReservationView() {
                         );
                         setSelectedTime("");
                       }}
-                      className={`min-h-11 w-full rounded-xl border border-input bg-background py-2 pr-3 pl-9 text-sm tabular-nums ${FOCUS_RING_CLASS}`}
+                      className={`min-h-11 w-full rounded-md border border-input bg-background py-2 pr-3 pl-9 text-sm tabular-nums text-foreground ${FOCUS_RING_CLASS}`}
                     />
                   </div>
                 </div>
               </div>
 
-              <fieldset className="space-y-2.5">
-                <legend className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <Clock
-                    className="h-3.5 w-3.5 text-primary"
-                    aria-hidden="true"
-                  />
+              <fieldset className="space-y-3">
+                <legend className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Horarios disponibles (turnos de 90 min)</span>
                 </legend>
 
@@ -375,14 +371,14 @@ export function PublicReservationView() {
                     {Array.from({ length: 6 }).map((_, idx) => (
                       <div
                         key={idx}
-                        className="h-16 animate-pulse rounded-xl bg-muted"
+                        className="h-16 animate-pulse rounded-lg bg-muted"
                       />
                     ))}
                   </div>
                 ) : slotsError ? (
                   <div
                     role="alert"
-                    className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive"
+                    className="rounded-lg border border-destructive/40 bg-destructive/15 px-3.5 py-2.5 text-xs text-[#FCA5A5]"
                   >
                     {slotsError}
                   </div>
@@ -402,12 +398,12 @@ export function PublicReservationView() {
                           disabled={!slot.is_available}
                           aria-pressed={active}
                           onClick={() => setSelectedTime(slot.start_time)}
-                          className={`min-h-16 rounded-xl border px-3 py-2.5 text-center transition-all ${FOCUS_RING_CLASS} ${
+                          className={`min-h-16 rounded-lg border px-3 py-2.5 text-center transition-all ${FOCUS_RING_CLASS} ${
                             !slot.is_available
-                              ? "cursor-not-allowed border-border bg-muted/50 text-muted-foreground opacity-55"
+                              ? "cursor-not-allowed border-border bg-muted/50 text-muted-foreground opacity-45"
                               : active
                                 ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                                : "border-border bg-background hover:border-primary/45 hover:bg-accent"
+                                : "border-border bg-background text-[#F7F3EC] hover:border-primary/60 hover:bg-accent"
                           }`}
                         >
                           <p className="text-sm font-bold tabular-nums">
@@ -446,7 +442,7 @@ export function PublicReservationView() {
                     value={customerName}
                     onChange={(event) => setCustomerName(event.target.value)}
                     placeholder="Ej. Lucía Torres"
-                    className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
@@ -466,7 +462,7 @@ export function PublicReservationView() {
                     value={customerPhone}
                     onChange={(event) => setCustomerPhone(event.target.value)}
                     placeholder="Ej. 987 654 321"
-                    className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
@@ -484,7 +480,7 @@ export function PublicReservationView() {
                     value={customerEmail}
                     onChange={(event) => setCustomerEmail(event.target.value)}
                     placeholder="nombre@correo.com"
-                    className={`min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
 
@@ -501,14 +497,14 @@ export function PublicReservationView() {
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
                     placeholder="Ej. Silla para bebé, cumpleaños, mesa en terraza..."
-                    className={`w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
+                    className={`w-full rounded-md border border-input bg-background px-3 py-2 text-sm ${FOCUS_RING_CLASS}`}
                   />
                 </div>
               </div>
 
               <Button
                 type="submit"
-                className="min-h-12 w-full rounded-xl text-sm font-semibold"
+                className="min-h-12 w-full rounded-md text-xs font-bold uppercase tracking-[0.16em]"
                 disabled={submitting || !selectedTime || isLoadingSlots}
               >
                 <CalendarClock className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -517,14 +513,28 @@ export function PublicReservationView() {
             </form>
 
             <aside className="lg:col-span-4">
-              <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-                <div className="public-espresso-band px-6 py-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[#F09A7E]">
-                    Sede seleccionada
-                  </p>
-                  <h2 className="mt-1 text-xl font-bold text-[#FAF7F2]">
-                    {activeBranch?.name ?? "Cargando sede..."}
-                  </h2>
+              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-md">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getBranchCoverImage(activeBranchIndex)}
+                    alt={activeBranch ? `Salón de ${activeBranch.name}` : ""}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+                  />
+                  <div className="absolute right-4 bottom-3 left-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                      Sede seleccionada
+                    </p>
+                    <h2 className="font-display mt-0.5 text-lg font-bold uppercase tracking-wide text-[#F7F3EC]">
+                      {activeBranch?.name ?? "Cargando sede..."}
+                    </h2>
+                  </div>
                 </div>
 
                 <div className="space-y-4 p-6">
@@ -552,14 +562,14 @@ export function PublicReservationView() {
                         </p>
                       </div>
 
-                      <dl className="space-y-1.5 rounded-xl bg-muted/65 p-3.5 text-xs">
+                      <dl className="space-y-1.5 rounded-lg border border-border bg-muted p-3.5 text-xs">
                         {Object.entries(activeBranch.opening_hours ?? {}).map(
                           ([day, hours]) => (
                             <div
                               key={day}
                               className="flex items-center justify-between gap-2"
                             >
-                              <dt className="font-semibold text-foreground">
+                              <dt className="font-semibold text-[#F7F3EC]">
                                 {day}
                               </dt>
                               <dd className="tabular-nums text-muted-foreground">
@@ -573,12 +583,12 @@ export function PublicReservationView() {
                   ) : (
                     <div aria-busy="true" className="space-y-2.5">
                       <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-                      <div className="h-16 w-full animate-pulse rounded-xl bg-muted" />
+                      <div className="h-16 w-full animate-pulse rounded-lg bg-muted" />
                     </div>
                   )}
 
                   <div className="space-y-1.5 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-                    <p className="font-semibold text-foreground">
+                    <p className="font-semibold text-[#F7F3EC]">
                       Política de reserva
                     </p>
                     <p>

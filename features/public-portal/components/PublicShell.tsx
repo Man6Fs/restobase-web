@@ -2,11 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   AlertCircle,
+  Clock,
   Lock,
+  Mail,
+  MapPin,
   Menu,
+  MessageCircle,
+  Phone,
   RefreshCw,
   ShoppingBag,
   UtensilsCrossed,
@@ -41,18 +51,35 @@ function PublicShellInner({ children }: { children: ReactNode }) {
   const { cart, totalItems, totalAmount, drawerOpen, setDrawerOpen } =
     useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const currentYear = useSyncExternalStore(
     emptySubscribe,
     getClientYear,
     getServerYear,
   );
 
+  useEffect(() => {
+    function handleScroll(): void {
+      setScrolled(window.scrollY > 36);
+    }
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const isHome = pathname === "/";
+  const isTransparentHeader = isHome && !scrolled && !mobileMenuOpen;
+
   const restaurantName = String(
     config?.settings.restaurant_name ?? "RestoBase",
   );
   const tagline = String(
     config?.settings.restaurant_tagline ??
-      "Cocina contemporánea y experiencias memorables",
+      "Cocina contemporánea, fuego vivo y experiencias memorables",
   );
   const claimsBookEnabled = Boolean(
     config?.settings.claims_book_enabled ?? true,
@@ -66,6 +93,11 @@ function PublicShellInner({ children }: { children: ReactNode }) {
       "Libro de Reclamaciones virtual disponible para nuestros clientes.",
   );
 
+  const primaryBranch = config?.branches[0] ?? null;
+  const primarySchedule = primaryBranch
+    ? Object.entries(primaryBranch.opening_hours ?? {})[0]
+    : null;
+
   const currencySymbol =
     cart.currencySymbol || String(config?.settings.currency_symbol ?? "S/");
 
@@ -73,33 +105,36 @@ function PublicShellInner({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <a
         href="#main-content"
-        className={`sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg ${FOCUS_RING_CLASS}`}
+        className={`sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg ${FOCUS_RING_CLASS}`}
       >
         Saltar al contenido principal
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <header
+        className={`${
+          isHome ? "fixed top-0 right-0 left-0" : "sticky top-0"
+        } z-30 transition-colors duration-300 ${
+          isTransparentHeader
+            ? "bg-gradient-to-b from-[#090807]/85 to-transparent"
+            : "border-b border-border/90 bg-[#0A0908]/95 backdrop-blur-md"
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className={`flex min-h-11 items-center gap-3 rounded-xl pr-2 ${FOCUS_RING_CLASS}`}
+            className={`flex min-h-11 items-center gap-3 rounded-lg pr-2 ${FOCUS_RING_CLASS}`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-[#881D23] text-primary shadow-sm">
               <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="min-w-0">
-              <p className="font-display truncate text-lg font-bold tracking-tight text-foreground">
-                {restaurantName}
-              </p>
-              <p className="hidden truncate text-xs text-muted-foreground sm:block">
-                {tagline}
-              </p>
-            </div>
+            <span className="font-display truncate text-lg font-bold uppercase tracking-[0.12em] text-[#F7F3EC]">
+              {restaurantName}
+            </span>
           </Link>
 
           <nav
             aria-label="Navegación principal"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 lg:flex"
           >
             {NAV_LINKS.map((item) => {
               const active =
@@ -112,17 +147,17 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-lg px-3.5 py-2 text-sm transition-colors ${FOCUS_RING_CLASS} ${
+                  className={`relative rounded-md px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${FOCUS_RING_CLASS} ${
                     active
-                      ? "bg-accent/80 font-semibold text-foreground"
-                      : "font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                      ? "text-primary"
+                      : "text-[#F0EAE0] hover:text-primary"
                   }`}
                 >
                   {item.label}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute right-3 bottom-1 left-3 h-0.5 rounded-full bg-primary"
+                      className="absolute right-3 bottom-0.5 left-3 h-0.5 bg-primary"
                     />
                   )}
                 </Link>
@@ -139,22 +174,17 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   ? `Abrir carrito con ${totalItems} producto(s), total ${formatCurrency(totalAmount, currencySymbol)}`
                   : "Abrir carrito de pedido"
               }
-              className={`relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-2xs transition-colors ${FOCUS_RING_CLASS} ${
+              className={`relative inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${FOCUS_RING_CLASS} ${
                 totalItems > 0
-                  ? "border-primary/40 bg-card text-foreground hover:border-primary hover:bg-accent"
-                  : "border-border bg-card text-foreground hover:bg-accent"
+                  ? "border-primary/70 bg-primary/15 text-[#F7F3EC] hover:bg-primary/25"
+                  : "border-white/20 bg-black/30 text-[#F7F3EC] hover:border-primary/60 hover:text-primary"
               }`}
             >
-              <ShoppingBag
-                className="h-4 w-4 text-primary"
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">Carrito</span>
-              {totalItems > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-primary-foreground">
-                  {totalItems}
-                </span>
-              )}
+              <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="hidden sm:inline">Pedido</span>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-primary-foreground">
+                {totalItems}
+              </span>
             </button>
 
             <button
@@ -167,7 +197,7 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                   ? "Cerrar menú de navegación"
                   : "Abrir menú de navegación"
               }
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-accent md:hidden ${FOCUS_RING_CLASS}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/20 bg-black/40 text-[#F7F3EC] hover:border-primary/60 hover:text-primary lg:hidden ${FOCUS_RING_CLASS}`}
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -181,7 +211,7 @@ function PublicShellInner({ children }: { children: ReactNode }) {
         {mobileMenuOpen && (
           <div
             id="public-mobile-nav"
-            className="border-t border-border bg-card px-4 py-3 shadow-md md:hidden"
+            className="border-t border-border bg-[#0D0C0B] px-4 py-4 shadow-xl lg:hidden"
           >
             <nav aria-label="Navegación móvil" className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
@@ -196,10 +226,10 @@ function PublicShellInner({ children }: { children: ReactNode }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex min-h-11 items-center rounded-lg px-3.5 text-sm ${FOCUS_RING_CLASS} ${
+                    className={`flex min-h-11 items-center rounded-md px-3.5 text-xs font-semibold uppercase tracking-[0.14em] ${FOCUS_RING_CLASS} ${
                       active
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "font-medium text-foreground hover:bg-accent"
+                        ? "bg-primary/15 text-primary"
+                        : "text-[#F0EAE0] hover:bg-accent"
                     }`}
                   >
                     {item.label}
@@ -214,9 +244,11 @@ function PublicShellInner({ children }: { children: ReactNode }) {
       {error && (
         <div
           role="alert"
-          className="border-b border-destructive/30 bg-destructive/10"
+          className={`border-b border-destructive/40 bg-destructive/15 ${
+            isHome ? "mt-[72px]" : ""
+          }`}
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-destructive sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-[#FCA5A5] sm:px-6 lg:px-8">
             <p className="flex items-center gap-2 font-medium">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -226,7 +258,7 @@ function PublicShellInner({ children }: { children: ReactNode }) {
               size="sm"
               variant="outline"
               onClick={retry}
-              className="min-h-9 border-destructive/40 text-destructive hover:bg-destructive/10"
+              className="min-h-9 border-destructive/50 text-[#FCA5A5] hover:bg-destructive/20"
             >
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Reintentar
@@ -245,100 +277,139 @@ function PublicShellInner({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {/* Footer oscuro espresso — principio de cierre de Gestalt */}
-      <footer className="border-t border-[#322822] bg-[#1C1714] pb-24 text-[#F5EFE6] sm:pb-0">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-12 lg:px-8">
-          <div className="space-y-3 md:col-span-4">
+      {/* Footer negro profundo de 4 columnas */}
+      <footer className="border-t border-border bg-[#090807] pb-24 text-[#F7F3EC] sm:pb-0">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-12 lg:px-8">
+          <div className="space-y-4 lg:col-span-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B03B20] text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-[#881D23] text-primary">
                 <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
               </div>
-              <p className="font-display text-xl font-bold tracking-tight text-[#FAF7F2]">
+              <p className="font-display text-xl font-bold uppercase tracking-[0.12em] text-[#F7F3EC]">
                 {restaurantName}
               </p>
             </div>
-            <p className="max-w-xs text-sm leading-relaxed text-[#C9BEB2]">
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               {tagline}
-            </p>
-            <p className="text-xs text-[#C9BEB2]">
-              Contacto:{" "}
-              <a
-                href={`mailto:${supportEmail}`}
-                className="font-medium text-[#FAF7F2] underline-offset-4 hover:text-[#F09A7E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
-              >
-                {supportEmail}
-              </a>
             </p>
           </div>
 
-          <div className="space-y-3 md:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#F09A7E]">
-              Nuestras sedes
+          <div className="space-y-3 lg:col-span-2">
+            <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              Enlaces
             </p>
-            <ul className="space-y-2.5 text-sm text-[#C9BEB2]">
-              {(config?.branches ?? []).map((branch) => (
-                <li key={branch.id}>
+            <ul className="space-y-2.5 text-sm text-muted-foreground">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
                   <Link
-                    href={`/carta?sede=${encodeURIComponent(branch.slug)}`}
-                    className="rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
+                    href={item.href}
+                    className={`rounded transition-colors hover:text-primary ${FOCUS_RING_CLASS}`}
                   >
-                    <span className="font-semibold text-[#FAF7F2]">
-                      {branch.name}:
-                    </span>{" "}
-                    {branch.address}
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="space-y-3 md:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#F09A7E]">
-              Navegación y Atención
+          <div className="space-y-3 lg:col-span-3">
+            <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              Atención y Legal
             </p>
-            <div className="flex flex-col gap-2 text-sm text-[#C9BEB2]">
-              <Link
-                href="/carta"
-                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
-              >
-                Carta Digital por Sucursal
-              </Link>
-              <Link
-                href="/reservas"
-                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
-              >
-                Reservar una Mesa
-              </Link>
-              <Link
-                href="/nosotros"
-                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
-              >
-                Historia y Nosotros
-              </Link>
-              <Link
-                href="/seguimiento"
-                className="w-fit rounded hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
-              >
-                Seguimiento de Pedido
-              </Link>
-              {claimsBookEnabled && (
-                <p className="mt-2 rounded-xl border border-[#322822] bg-[#251E1A] p-3 text-xs leading-relaxed text-[#D8CEC2]">
-                  {claimsNotice}
-                </p>
+            <ul className="space-y-2.5 text-sm text-muted-foreground">
+              {(config?.branches ?? []).map((branch) => (
+                <li key={branch.id}>
+                  <Link
+                    href={`/carta?sede=${encodeURIComponent(branch.slug)}`}
+                    className={`rounded transition-colors hover:text-primary ${FOCUS_RING_CLASS}`}
+                  >
+                    Carta · {branch.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {claimsBookEnabled && (
+              <p className="rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-muted-foreground">
+                {claimsNotice}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-3 lg:col-span-3">
+            <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              Contacto
+            </p>
+            <ul className="space-y-2.5 text-sm text-muted-foreground">
+              {primaryBranch && (
+                <li className="flex items-start gap-2.5">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {primaryBranch.address}
+                    {primaryBranch.city ? `, ${primaryBranch.city}` : ""}
+                  </span>
+                </li>
               )}
-            </div>
+              {primaryBranch && (
+                <li className="flex items-center gap-2.5">
+                  <Phone
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="tabular-nums">
+                    {primaryBranch.phone ?? primaryBranch.whatsapp_number}
+                  </span>
+                </li>
+              )}
+              <li className="flex items-center gap-2.5">
+                <Mail
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className={`truncate hover:text-primary ${FOCUS_RING_CLASS}`}
+                >
+                  {supportEmail}
+                </a>
+              </li>
+              {primarySchedule && (
+                <li className="flex items-center gap-2.5">
+                  <Clock
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="tabular-nums">
+                    {primarySchedule[0]}: {primarySchedule[1]}
+                  </span>
+                </li>
+              )}
+              {primaryBranch?.whatsapp_number && (
+                <li className="flex items-center gap-2.5">
+                  <MessageCircle
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="tabular-nums">
+                    {primaryBranch.whatsapp_number}
+                  </span>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
 
-        <div className="border-t border-[#2E251F]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#C9BEB2] sm:px-6 lg:px-8">
+        <div className="border-t border-border/80">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
             <p>
               © {currentYear ? `${currentYear} ` : ""}
               {restaurantName}. Todos los derechos reservados.
             </p>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[#C9BEB2] hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06545] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1714]"
+              className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground hover:text-primary ${FOCUS_RING_CLASS}`}
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Acceso para personal</span>
@@ -348,17 +419,17 @@ function PublicShellInner({ children }: { children: ReactNode }) {
       </footer>
 
       {totalItems > 0 && !drawerOpen && (
-        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:hidden">
+        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-border bg-[#0A0908]/95 p-3 shadow-lg backdrop-blur sm:hidden">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className={`flex min-h-12 w-full items-center justify-between rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm ${FOCUS_RING_CLASS}`}
+            className={`flex min-h-12 w-full items-center justify-between rounded-md bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-sm ${FOCUS_RING_CLASS}`}
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>
                 Ver pedido ({totalItems}{" "}
-                {totalItems === 1 ? "producto" : "productos"})
+                {totalItems === 1 ? "ítem" : "ítems"})
               </span>
             </span>
             <span className="font-mono tabular-nums">
