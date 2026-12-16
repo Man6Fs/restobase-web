@@ -21,6 +21,7 @@ const NAV_LINKS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Inicio" },
   { href: "/carta", label: "Carta" },
   { href: "/sedes", label: "Sedes" },
+  { href: "/reservas", label: "Reservas" },
   { href: "/nosotros", label: "Nosotros" },
   { href: "/seguimiento", label: "Mi Pedido" },
 ];
