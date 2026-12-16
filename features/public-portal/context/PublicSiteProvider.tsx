@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -15,6 +16,7 @@ interface PublicSiteContextValue {
   config: PublicSiteConfig | null;
   loading: boolean;
   error: string | null;
+  retry: () => void;
 }
 
 const PublicSiteContext = createContext<PublicSiteContextValue | null>(null);
@@ -23,6 +25,13 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<PublicSiteConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setReloadTick((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +46,9 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
         setError(null);
       } catch {
         if (!cancelled) {
-          setError("No se pudo cargar la información del restaurante.");
+          setError(
+            "No pudimos cargar la información del restaurante. Verifica tu conexión e intenta nuevamente.",
+          );
         }
       } finally {
         if (!cancelled) {
@@ -51,11 +62,11 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadTick]);
 
   const value = useMemo<PublicSiteContextValue>(
-    () => ({ config, loading, error }),
-    [config, loading, error],
+    () => ({ config, loading, error, retry }),
+    [config, loading, error, retry],
   );
 
   return (
